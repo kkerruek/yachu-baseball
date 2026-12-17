@@ -92,6 +92,7 @@ main{max-width:1240px;margin:auto;padding:16px;display:grid;grid-template-column
 .code{font-family:"Do Hyeon";font-size:44px;letter-spacing:.12em;color:var(--gold)}
 .hint{font-size:13px;color:var(--mute);margin:0}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--mute);flex-wrap:wrap}
+.bar-b{display:flex;gap:8px}
 .bar button{min-height:36px;border-radius:10px;border:0;background:#ffffff1f;color:var(--ink);padding:0 12px}
 
 .opt input{width:20px;height:20px}
@@ -546,7 +547,8 @@ function render(){
   const tag=k=>M.mode==='ai'?(k===me?' (나)':' (AI)'):M.mode==='online'?(k===me?' (나)':' (친구)'):'';
   $('score').innerHTML=`<tr><th>팀</th><th>1</th><th>2</th><th>3</th><th>R</th></tr>`+[0,1].map(k=>`<tr class="${!S.over&&batTeam()===k?'on':''}"><td>${NAMES[k]}${tag(k)}</td>${S.line[k].map(v=>`<td>${v==null?'':Number(v)|0}</td>`).join('')}<td class="r">${tot(k)}</td></tr>`).join('');
   const modeName={local:'한 기기 2인',ai:`AI 대전 · ${M.ai.lvl==='hard'?'강함':'보통'}`,online:M.on?`친구 초대 대전 · 방 ${M.on.code}${M.on.peer?'':(M.on.away?' · 상대 연결 끊김':' · 상대 대기 중')}`:''}[M.mode];
-  $('bar').innerHTML=`<span>${esc(modeName)}</span><button data-l="lobby">대전 방식 바꾸기</button>`;
+  const canReset=S.phase!=='over'&&!(M.mode==='online'&&M.on&&M.on.role==='guest');
+  $('bar').innerHTML=`<span>${esc(modeName)}</span><span class="bar-b">${canReset?'<button data-a="reset">새 경기</button>':''}<button data-l="lobby">대전 방식 바꾸기</button></span>`;
   const turn=myTurn();
   const waiting=M.mode==='online'&&M.on&&!M.on.peer;
   const who=actorTeam();
@@ -572,8 +574,7 @@ function render(){
     over:[['reset','새 경기']]
   }[ph]||[];
   const showActs=can&&!waiting;
-  const resetBtn=ph!=='over'&&!(M.mode==='online'&&M.on.role==='guest')?`<button data-a="reset" class="alt">새 경기</button>`:'';
-  $('acts').innerHTML=(showActs?A.map(([k,t,c])=>`<button data-a="${k}" class="${c||''}">${t}</button>`).join(''):'')+resetBtn;
+  $('acts').innerHTML=(showActs?A.map(([k,t,c])=>`<button data-a="${k}" class="${c||''}">${t}</button>`).join(''):'');
   const dis={lock:!S.B.some(x=>!x.gone&&!x.lock),ground:S.B.filter(x=>!x.gone&&x.sel).length!==2};
   if(showActs&&dis[ph]){const bt=$('acts').querySelector('button');if(bt)bt.disabled=true}
   $('log').innerHTML=S.log.slice(0,60).map(t=>`<li>${esc(t)}</li>`).join('');
