@@ -217,7 +217,7 @@ const r6=()=>1+Math.floor(Math.random()*6);
 const NAMES=['원정','홈'];
 let S, anim=new Set();
 // mode: null(lobby) | local | ai | online
-let M={mode:null,ai:{team:0,lvl:'hard'},on:null,pick:null,err:''};
+let M={mode:null,ai:{team:0,lvl:'hard'},on:null,pick:null,err:'',wait:''};
 
 function fresh(){return{inn:1,half:0,line:[[null,null,null],[null,null,null]],outs:0,bases:[0,0,0],phase:'pitch',P:[],B:[],rr:2,balls:0,msg:{t:'플레이 볼!',d:'투수가 먼저 주사위 3개를 굴려요.'},log:[],over:false,gp:[],combo:null}}
 
@@ -400,47 +400,110 @@ function aiStep(){
   });
 }
 
-/* ---------- 온라인 (방 코드) ---------- */
+/* ---------- 온라인 (방 코드) ----------
+   claude.ai 안: room 기능 / 그 밖(GitHub 등): PeerJS로 두 브라우저 직접 연결.
+   방을 만든 쪽(호스트)이 주사위를 굴리고 상태를 보내며, 참여자는 행동만 보낸다. */
+const IN_CLAUDE=typeof window.claude?.use==='function';
 let roomNS=null;
-(async()=>{try{roomNS=await window.claude?.use?.('room')}catch(e){roomNS=null}if(!M.mode)renderLobby()})();
+if(IN_CLAUDE)(async()=>{try{roomNS=await window.claude.use('room')}catch(e){roomNS=null}if(!M.mode)renderLobby()})();
+const onlineOK=()=>IN_CLAUDE?!!roomNS:true;
 function pack(){const c=JSON.parse(JSON.stringify(S));c.log=c.log.slice(0,8);return c}
-function sane(st){return st&&typeof st==='object'&&Array.isArray(st.P)&&Array.isArray(st.B)&&Array.isArray(st.line)&&Array.isArray(st.log)&&typeof st.phase==='string'&&st.msg}
+function sane(st){return st&&typeof st==='object'&&Array.isArray(st.P)&&Array.isArray(st.B)&&Array.isArray(st.line)&&Array.isArray(st.log)&&typeof st.phase==='string'&&st.msg&&typeof st.msg==='object'}
+const cleanCode=c=>String(c||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8);
+const newCode=()=>Math.random().toString(36).slice(2,6);
+function lobbyErr(t){M.err=t;M.mode=null;M.on=null;render()}
+
+// 공통: 호스트/참여자 이벤트 처리
+function onGuestEvent(ev){if(ev&&(ev.t==='a'||ev.t==='d')&&apply(ev,1))render()}
+function onHostState(st){if(sane(st)){S=st;render()}}
+function peerJoined(){const o=M.on;o.peer=true;o.away=false;if(o.role==='host'&&!o.started){o.started=true;S=fresh();S.msg={t:'플레이 볼!',d:'두 사람이 모였어요. 방을 만든 쪽이 원정(선공)이에요.'}}o.sent=null;render()}
+function peerLeft(){const o=M.on;if(!o)return;o.peer=false;o.away=o.started||o.role==='guest';render()}
+
 async function goOnline(role,code){
-  if(!roomNS){M.err='이 화면에서는 온라인 대전에 접속할 수 없어요.';renderLobby();return}
-  code=String(code||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8);
+  code=cleanCode(code);
   if(!code){M.err='방 코드를 입력하세요.';renderLobby();return}
+  M.err='';
+  if(IN_CLAUDE)return roomOnline(role,code);
+  return peerOnline(role,code);
+}
+
+/* claude.ai room */
+async function roomOnline(role,code){
+  if(!roomNS){lobbyErr('이 화면에서는 온라인 대전에 접속할 수 없어요.');return}
   let R;
-  try{R=await roomNS.join('yachu-'+code)}catch(e){M.err='방에 들어가지 못했어요. 잠시 후 다시 시도하세요.';renderLobby();return}
-  M.on={role,code,R,lastN:0,q:[],n:0,peer:null,started:false};
-  M.mode='online';M.err='';
-  if(role==='host'){S=fresh();S.msg={t:'상대를 기다리는 중',d:`친구에게 방 코드 ${code}를 알려 주세요.`}}
-  else{S=fresh();S.msg={t:'호스트에 연결 중',d:'잠시만 기다리세요.'}}
+  try{R=await roomNS.join('yachu-'+code)}catch(e){lobbyErr('방에 들어가지 못했어요. 잠시 후 다시 시도하세요.');return}
+  M.on={kind:'room',role,code,R,lastN:0,q:[],n:0,peer:false,started:false};
+  M.mode='online';S=fresh();
+  S.msg=role==='host'?{t:'상대를 기다리는 중',d:`친구에게 방 코드 ${code}를 알려 주세요.`}:{t:'호스트에 연결 중',d:'잠시만 기다리세요.'};
   R.presence({role,v:1});
   R.onPeers(ch=>{
+    const o=M.on;if(!o||o.R!==R)return;
     const others=ch.peers.filter(p=>!p.isMe&&p.presence&&(p.presence.role==='host'||p.presence.role==='guest'));
-    if(role==='host'){
-      const g=others.find(p=>p.presence.role==='guest');
-      M.on.peer=g?g.peer:null;
-      if(g&&!M.on.started){M.on.started=true;S=fresh();S.msg={t:'플레이 볼!',d:'두 사람이 모였어요. 방을 만든 쪽이 원정(선공)이에요.'};render()}
-      if(g&&Array.isArray(g.presence.in)){let ch2=false;for(const ev of g.presence.in){if(ev&&typeof ev.n==='number'&&ev.n>M.on.lastN){M.on.lastN=ev.n;if(apply(ev,1))ch2=true}}if(ch2)render()}
-      if(!g&&M.on.started&&!M.on.away){M.on.away=true;render()}
-      if(g)M.on.away=false;
-      if(ch.joined.length){M.on.sent=null;broadcast()}
-    }else{
-      const h=others.find(p=>p.presence.role==='host');
-      M.on.peer=h?h.peer:null;
-      if(h&&sane(h.presence.st)){S=h.presence.st;render()}
-      else if(!h){S.msg={t:'호스트를 기다리는 중',d:'방 코드가 맞는지 확인하세요.'};render()}
-    }
+    const other=others.find(p=>p.presence.role===(role==='host'?'guest':'host'));
+    if(other&&!o.peer)peerJoined();else if(!other&&o.peer)peerLeft();
+    if(role==='host'&&other&&Array.isArray(other.presence.in)){for(const ev of other.presence.in){if(ev&&typeof ev.n==='number'&&ev.n>o.lastN){o.lastN=ev.n;onGuestEvent(ev)}}}
+    if(role==='guest'&&other)onHostState(other.presence.st);
+    if(role==='host'&&ch.joined.length){o.sent=null;broadcast()}
   });
   render();
 }
-function broadcast(){if(M.mode!=='online'||!M.on||M.on.role!=='host')return;const st=pack(),j=JSON.stringify(st);if(j===M.on.sent)return;M.on.sent=j;M.on.R.presence({role:'host',v:1,st}).catch(()=>{})}
-function sendIntent(ev){
-  const o=M.on;ev.n=++o.n;o.q.push(ev);o.q=o.q.slice(-12);
-  o.R.presence({role:'guest',v:1,in:o.q}).catch(()=>{});
+
+/* PeerJS */
+let peerLib=null;
+function loadPeer(){
+  if(window.Peer)return Promise.resolve(window.Peer);
+  if(peerLib)return peerLib;
+  peerLib=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';sc.onload=()=>window.Peer?res(window.Peer):rej();sc.onerror=()=>{peerLib=null;rej()};document.head.appendChild(sc)});
+  return peerLib;
 }
-function leaveOnline(){if(M.on&&M.on.R)M.on.R.leave().catch(()=>{});M.on=null}
+const PID=c=>'yachu-baseball-'+c;
+async function peerOnline(role,code,tries=0){
+  M.err='';M.pick='online';M.wait='연결 준비 중…';renderLobby();
+  let Peer;try{Peer=await loadPeer()}catch(e){M.wait='';lobbyErr('연결 도구를 불러오지 못했어요. 인터넷 연결을 확인하세요.');return}
+  const pr=role==='host'?new Peer(PID(code)):new Peer();
+  const o={kind:'peer',role,code,pr,conn:null,peer:false,started:false};
+  const fail=t=>{try{pr.destroy()}catch(e){}M.wait='';if(M.on===o||!M.on)lobbyErr(t)};
+  pr.on('error',err=>{
+    const ty=err&&err.type;
+    if(role==='host'&&ty==='unavailable-id'&&tries<4){try{pr.destroy()}catch(e){}peerOnline('host',newCode(),tries+1);return}
+    if(ty==='peer-unavailable'){fail('그 코드의 방을 찾을 수 없어요. 코드를 확인하세요.');return}
+    if(M.on===o&&o.started&&(ty==='network'||ty==='disconnected')){peerLeft();return}
+    if(M.on!==o)fail('연결하지 못했어요. 잠시 후 다시 시도하세요.');
+  });
+  const wire=conn=>{
+    o.conn=conn;
+    conn.on('open',()=>{if(M.on!==o)return;peerJoined()});
+    conn.on('data',d=>{if(M.on!==o||!d||typeof d!=='object')return;if(role==='host'&&d.ev)onGuestEvent(d.ev);if(role==='guest'&&d.st)onHostState(d.st)});
+    conn.on('close',()=>{if(M.on===o&&o.conn===conn){o.conn=null;peerLeft()}});
+    conn.on('error',()=>{});
+  };
+  pr.on('open',()=>{
+    M.wait='';M.on=o;M.mode='online';S=fresh();
+    if(role==='host'){
+      S.msg={t:'상대를 기다리는 중',d:`친구에게 방 코드 ${code}를 알려 주세요.`};
+      pr.on('connection',conn=>{if(o.conn&&o.conn.open){conn.on('open',()=>conn.close());return}wire(conn)});
+    }else{
+      S.msg={t:'방에 연결 중',d:'잠시만 기다리세요.'};
+      wire(pr.connect(PID(code),{reliable:true}));
+      setTimeout(()=>{if(M.on===o&&!o.peer&&!o.away)fail('방에 연결하지 못했어요. 코드를 확인하거나 잠시 후 다시 시도하세요.')},15000);
+    }
+    render();
+  });
+  pr.on('disconnected',()=>{try{pr.reconnect()}catch(e){}});
+}
+
+function broadcast(){
+  const o=M.on;if(M.mode!=='online'||!o||o.role!=='host')return;
+  const st=pack(),j=JSON.stringify(st);if(j===o.sent)return;
+  if(o.kind==='room'){o.sent=j;o.R.presence({role:'host',v:1,st}).catch(()=>{})}
+  else if(o.conn&&o.conn.open){o.sent=j;try{o.conn.send({st})}catch(e){}}
+}
+function sendIntent(ev){
+  const o=M.on;if(!o)return;
+  if(o.kind==='room'){ev.n=++o.n;o.q.push(ev);o.q=o.q.slice(-12);o.R.presence({role:'guest',v:1,in:o.q}).catch(()=>{})}
+  else if(o.conn&&o.conn.open){try{o.conn.send({ev})}catch(e){}}
+}
+function leaveOnline(){const o=M.on;M.on=null;if(!o)return;if(o.kind==='room')o.R.leave().catch(()=>{});else{try{o.conn&&o.conn.close()}catch(e){}try{o.pr.destroy()}catch(e){}}}
 
 /* ---------- 화면 ---------- */
 function die(x,i,kind,clickable,extra){
@@ -456,15 +519,15 @@ function renderLobby(){
     <div class="pick"><span>내 팀</span><button data-l="team0" class="${M.ai.team===0?'on':''}">원정<small>선공</small></button><button data-l="team1" class="${M.ai.team===1?'on':''}">홈<small>후공</small></button></div>
     <div class="pick"><span>AI 강도</span><button data-l="lvnormal" class="${M.ai.lvl==='normal'?'on':''}">보통<small>가끔 실수</small></button><button data-l="lvhard" class="${M.ai.lvl==='hard'?'on':''}">강함<small>매번 최선의 수</small></button></div>
     <div class="acts"><button data-l="startai">AI와 시작</button></div></div>`;
-  if(m==='online')sub=`<div class="sub">${roomNS?`
+  if(m==='online')sub=`<div class="sub">${M.wait?`<p class="hint">${esc(M.wait)}</p>`:onlineOK()?`
     <div class="acts"><button data-l="host">방 만들기</button></div>
     <div class="pick"><span>방 코드</span><input id="code" maxlength="8" autocomplete="off" aria-label="방 코드"><div class="acts"><button data-l="join" class="alt">참여하기</button></div></div>
-    <p class="hint">방을 만든 사람이 원정(선공), 참여한 사람이 홈(후공)이에요. 두 사람 모두 이 페이지에 초대받아 있어야 해요.</p>`
+    <p class="hint">방을 만든 사람이 원정(선공), 참여한 사람이 홈(후공)이에요.${IN_CLAUDE?' 두 사람 모두 이 페이지에 초대받아 있어야 해요.':' 일부 회사·학교 네트워크에서는 연결이 막힐 수 있어요.'}</p>`
     :`<p class="hint">이 화면에서는 온라인 대전에 접속할 수 없어요. 이 페이지에 초대받은 계정으로 로그인한 상태에서 열어야 해요.</p>`}</div>`;
   L.innerHTML=`<h2>대전 방식</h2><div class="modes">
     <button data-l="local" class="${m==='local'?'on':''}">한 기기 2인<small>번갈아 가며 플레이</small></button>
     <button data-l="ai" class="${m==='ai'?'on':''}">AI 대전<small>혼자서 컴퓨터와</small></button>
-    ${typeof window.claude?.use==='function'?`<button data-l="online" class="${m==='online'?'on':''}">친구 초대 대전<small>방 코드로 각자 기기에서</small></button>`:''}</div>${sub}${M.err?`<p class="hint" style="color:#ffb4b4">${esc(M.err)}</p>`:''}`;
+    <button data-l="online" class="${m==='online'?'on':''}">친구 초대 대전<small>방 코드로 각자 기기에서</small></button></div>${sub}${M.err?`<p class="hint" style="color:#ffb4b4">${esc(M.err)}</p>`:''}`;
 }
 function render(){
   const lobby=!M.mode;
@@ -482,7 +545,7 @@ function render(){
   const me=myTeam();
   const tag=k=>M.mode==='ai'?(k===me?' (나)':' (AI)'):M.mode==='online'?(k===me?' (나)':' (친구)'):'';
   $('score').innerHTML=`<tr><th>팀</th><th>1</th><th>2</th><th>3</th><th>R</th></tr>`+[0,1].map(k=>`<tr class="${!S.over&&batTeam()===k?'on':''}"><td>${NAMES[k]}${tag(k)}</td>${S.line[k].map(v=>`<td>${v==null?'':Number(v)|0}</td>`).join('')}<td class="r">${tot(k)}</td></tr>`).join('');
-  const modeName={local:'한 기기 2인',ai:`AI 대전 · ${M.ai.lvl==='hard'?'강함':'보통'}`,online:M.on?`친구 초대 대전 · 방 ${M.on.code}${M.on.peer?'':(M.on.started?' · 상대 연결 끊김':' · 상대 대기 중')}`:''}[M.mode];
+  const modeName={local:'한 기기 2인',ai:`AI 대전 · ${M.ai.lvl==='hard'?'강함':'보통'}`,online:M.on?`친구 초대 대전 · 방 ${M.on.code}${M.on.peer?'':(M.on.away?' · 상대 연결 끊김':' · 상대 대기 중')}`:''}[M.mode];
   $('bar').innerHTML=`<span>${esc(modeName)}</span><button data-l="lobby">대전 방식 바꾸기</button>`;
   const turn=myTurn();
   const waiting=M.mode==='online'&&M.on&&!M.on.peer;
@@ -530,13 +593,13 @@ document.addEventListener('click',e=>{
   const l=e.target.closest('[data-l]');
   if(l){
     const k=l.dataset.l;M.err='';
-    if(k==='lobby'){if(M.mode==='online')leaveOnline();clearTimeout(aiTimer);aiTimer=null;aiBusy=false;M.mode=null;M.pick=null;render();return}
+    if(k==='lobby'){leaveOnline();M.wait='';clearTimeout(aiTimer);aiTimer=null;aiBusy=false;M.mode=null;M.pick=null;render();return}
     if(k==='local'){M.mode='local';S=fresh();render();return}
     if(k==='ai'||k==='online'){M.pick=k;renderLobby();return}
     if(k==='team0'||k==='team1'){M.ai.team=+k.slice(-1);renderLobby();return}
     if(k==='lvnormal'||k==='lvhard'){M.ai.lvl=k.slice(2);renderLobby();return}
     if(k==='startai'){M.mode='ai';S=fresh();render();return}
-    if(k==='host'){const c=Math.random().toString(36).slice(2,6);goOnline('host',c);return}
+    if(k==='host'){goOnline('host',newCode());return}
     if(k==='join'){goOnline('guest',$('code').value);return}
     return;
   }
