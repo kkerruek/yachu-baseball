@@ -171,7 +171,7 @@ main{max-width:1240px;margin:auto;padding:16px;display:grid;grid-template-column
       <li>리롤(2번): 투수가 먼저 잠글 주사위를 정해 나머지를 다시 굴리고(전부 잠그면 그대로), 타자도 잠글 주사위를 정해 나머지를 굴려요. 잠근 주사위는 상쇄되지 않아요.</li>
       <li>조기 제출: 리롤이 남았는데 제출하면 투수가 남은 주사위를 한 번 굴려 상쇄를 시도해요. 조합이 깨지면 남은 리롤로 계속할 수 있어요.</li>
       <li>볼: 투수가 굴린 주사위에 같은 눈이 나오면 그 개수만큼 볼이 올라가요(44 → 볼 2, 444 → 볼 3). 리롤 때는 새로 굴린 주사위만 세요(잠근 3에 새로 3이 나오면 볼 1). 볼 4개면 볼넷.</li>
-      <li>범타: 조합이 없으면 수비가 타자 주사위 2개를 고르고, 투수 주사위 3개를 굴려요. 타자 2개 합이 더 크면 실책 출루, 아니면 아웃.</li>
+      <li>범타: 조합이 없으면 수비가 타자 주사위 2개를 고르고, 투수 주사위 3개를 굴려요. 타자 2개 합에 그 타석의 볼카운트를 더해서 투수 합보다 크면 실책 출루, 아니면 아웃.</li>
     </ol>
   </div>
   <div><h2>스타 선수 모드</h2>
@@ -210,7 +210,9 @@ const AIE=(()=>{
   const d3=[];for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)for(let c=1;c<=6;c++)d3.push(a+b+c);
   const pGt=s=>d3.filter(x=>s>x).length/216;
   const BB=.95,ERR=.9;
-  MS.forEach(m=>{m.b=bases(m.v);m.fin=m.b?m.b:ERR*pGt((m.v[0]||0)+(m.v[1]||0));
+  const PG=[];for(let s=0;s<=20;s++)PG[s]=pGt(s);
+  const fin=(B,b)=>{const m=MS[B];return m.b?m.b:ERR*PG[Math.min(20,(m.v[0]||0)+(m.v[1]||0)+b)]};
+  MS.forEach(m=>{m.b=bases(m.v);
     const subs=new Set();for(let k=0;k<(1<<m.n);k++)subs.add(idOf(m.v.filter((_,i)=>k>>i&1)));m.subs=[...subs]});
   // 굴림 분포
   const RD=[];
@@ -224,7 +226,7 @@ const AIE=(()=>{
   const balls=(keep,x)=>{const k=keep*512+x;let r=ballC.get(k);if(r===undefined){const c=[0,0,0,0,0,0,0];MS[keep].v.forEach(v=>c[v]++);MS[x].v.forEach(v=>c[v]++);r=0;const nn=[0,0,0,0,0,0,0];MS[x].v.forEach(v=>nn[v]++);for(let v=1;v<=6;v++)if(nn[v]&&c[v]>=2)r+=nn[v];ballC.set(k,r)}return r};
   const K=(B,P,r,b)=>((B*512+P)*3+r)*4+b;
   const mA=new Map(),mC=new Map(),mL=new Map(),mH=new Map();
-  function after(B,P,r,b){if(r===0)return MS[B].fin;const k=K(B,P,r,b);let v=mA.get(k);if(v===undefined){v=cont(B,P,r,b);if(MS[B].b)v=Math.max(v,chal(B,P,r,b));mA.set(k,v)}return v}
+  function after(B,P,r,b){if(r===0)return fin(B,b);const k=K(B,P,r,b);let v=mA.get(k);if(v===undefined){v=cont(B,P,r,b);if(MS[B].b)v=Math.max(v,chal(B,P,r,b));mA.set(k,v)}return v}
   function contOpt(B,P,r,b,keep){
     const n=MS[P].n-MS[keep].n;if(n===0)return lockv(B,P,r,b);
     let v=0;for(const[x,p]of RD[n]){const nb=b+balls(keep,x);v+=p*(nb>=4?BB:lockv(B,merge(keep,x),r,nb))}return v;
@@ -244,7 +246,7 @@ const AIE=(()=>{
       // cancel(B,x)는 B의 각 눈을 x에서 지움 → [B 중 안 맞은 것, x 중 남은 것]
       if(MS[Bl].n===0)continue;
       const c=MS[P].n-MS[Bl].n;
-      v+=p*((c>0&&!MS[Pl].b&&r>0)?cont(Pl,Bl,r,nb):MS[Pl].fin);
+      v+=p*((c>0&&!MS[Pl].b&&r>0)?cont(Pl,Bl,r,nb):fin(Pl,nb));
     }
     mH.set(k,v);return v;
   }
@@ -266,7 +268,7 @@ const CARDS={
   submarine:{t:'p',n:'잠수함',d:'범타 때 1루 주자가 있으면 병살'},
   leader:{t:'p',n:'리더',d:'실책이 나오면 수비 주사위를 한 번 더 굴려요'},
   monster:{t:'p',n:'괴물',d:'투수 리롤 대신 주사위 하나를 ±1 조정할 수 있어요'},
-  darkmage:{t:'b',n:'암흑술사',d:'범타 판정 때 타자 합 +3'},
+  darkmage:{t:'b',n:'암흑술사',d:'범타 판정 때 타자 합 +2'},
   legend:{t:'p',n:'레전드',d:'보유 팀은 0.5점을 얻어요 (동점이면 승리)'},
   thief:{t:'b',n:'대도',d:'출루하면 다음 베이스가 비어 있을 때 한 베이스 더 (3루타는 홈스틸)'},
   gambler:{t:'p',n:'승부사',d:'조기 제출 상쇄 굴림 때 주사위 3개를 모두 굴려요'},
@@ -433,9 +435,9 @@ const act={
   def(){
     const sel=S.B.filter(x=>!x.gone&&x.sel);if(sel.length!==2)return;
     S.gp=[r6(),r6(),r6()];
-    const dk=hasB('darkmage');
-    const bs=sel.reduce((a,x)=>a+x.v,0)+(dk?3:0);let ps=S.gp.reduce((a,b)=>a+b,0);
-    const bt=dk?`${bs-3}+3`:`${bs}`;
+    const dk=hasB('darkmage'),raw=sel.reduce((a,x)=>a+x.v,0),bl=S.balls|0;
+    const bs=raw+bl+(dk?2:0);let ps=S.gp.reduce((a,b)=>a+b,0);
+    const bt=bs===raw?`${bs}`:`${raw}${bl?`+볼${bl}`:''}${dk?'+2':''}=${bs}`;
     if(bs>ps&&hasP('leader')){const first=ps;S.gp=[r6(),r6(),r6()];ps=S.gp.reduce((a,b)=>a+b,0);if(bs<=ps){outOrDP(`리더! 다시 굴려 범타 아웃 (${bt} ≤ ${ps}, 처음 ${first})`);return}}
     if(bs>ps)endPA('err',`${dk?'암흑술사! ':''}실책 출루 (${bt} > ${ps})`);else outOrDP(`범타 아웃 (${bt} ≤ ${ps})`);
   },
@@ -553,7 +555,17 @@ function aiStep(){
   const game=S;
   const later=(k)=>setTimeout(()=>{aiBusy=false;if(M.mode==='ai'&&S===game&&S.phase===ph){act[k]();}render()},650);
   if(ph==='pitch'||ph==='bat0'||ph==='chal'){act[ph]();render();return}
-  if(ph==='draft'){const pref=['legend','darkmage','clutch','gambler','submarine','slugger','veteran','machine','monster','thief','stone','leader'];const id=pref.find(p=>S.draft.shown.includes(p))||S.draft.shown[0];draftPick(id);render();return}
+  if(ph==='draft'){
+    // 카드별 대략적 가치 + 무작위 + 팀 구성 균형 (매번 다른 선택이 나오도록)
+    const V={legend:1,darkmage:1,clutch:1,gambler:1,submarine:1,veteran:.95,slugger:.9,machine:.9,monster:.85,thief:.8,stone:.75,leader:.7};
+    const mineP=S.draft.picks[a];const nb=mineP.filter(id=>CARDS[id].t==='b').length,np=mineP.length-nb;
+    const noise=M.ai.lvl==='hard'?.6:.9;
+    let best=null,bs=-1e9;
+    for(const id of S.draft.shown){if(!isCard(id))continue;
+      let v=(V[id]||.8)+Math.random()*noise;
+      if(CARDS[id].t==='b'&&nb>=2)v-=.35; if(CARDS[id].t==='p'&&np>=2)v-=.35;
+      if(v>bs){bs=v;best=id}}
+    draftPick(best||S.draft.shown[0]);render();return}
   if(ph==='pchoose'){const o=pitchOptions(pitcherTeam());choosePitcher(o[0]||null);render();return}
   if(ph==='ground'){const al=S.B.filter(x=>!x.gone).sort((x,y)=>x.v-y.v);S.B.forEach(x=>x.sel=false);al.slice(0,2).forEach(x=>x.sel=true);aiBusy=true;render();later('def');return}
   const q={decide:'decide',prr:'pk',lock:'bk'}[ph];if(!q)return;
