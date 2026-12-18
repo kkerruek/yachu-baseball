@@ -326,8 +326,8 @@ function comboOf(vals,mach){ // vals: array of {i,v}
 function bestCombo(){return comboOf(S.B.map((x,i)=>({i,v:x.v})).filter(o=>!S.B[o.i].gone),hasB('machine'))}
 
 function cancelNew(newIdx,ign=0){
-  let c=0;
-  newIdx.forEach(i=>{const p=S.P.find(x=>!x.gone&&x.v===S.B[i].v);if(p){if(ign>0){ign--;S.ignored=true;return}p.gone=true;S.B[i].gone=true;c++}});
+  let c=0;const skip=new Set();
+  newIdx.forEach(i=>{const p=S.P.find(x=>!x.gone&&!skip.has(x)&&x.v===S.B[i].v);if(p){if(ign>0){ign--;S.ignored=true;skip.add(p);return}p.gone=true;S.B[i].gone=true;c++}});
   return c;
 }
 function stoneK(){
