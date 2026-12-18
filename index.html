@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>야추야구</title>
-<meta name="claude:search" content="야추야구는 요트다이스 족보로 안타를 만드는 2인용 주사위 야구 게임입니다. 투수는 주사위 3개로 타자 주사위를 상쇄하고, 타자는 주사위 5개를 리롤하며 조합을 노립니다. 스타 선수 12명을 드래프트하는 모드도 있고, 한 기기 2인, AI 대전, 방 코드로 하는 친구 초대 대전을 지원하는 3이닝 경기로, 잔디색 야구장 판과 점수판, 주사위 테이블로 구성됩니다. 요트 다이스, 주사위 야구, 보드게임 시뮬레이터.">
+<meta name="claude:search" content="야추야구는 요트다이스 족보로 안타를 만드는 2인용 주사위 야구 게임입니다. 투수는 주사위 3개로 타자 주사위를 상쇄하고, 타자는 주사위 5개를 리롤하며 조합을 노립니다. 스타 선수 12명을 드래프트하는 모드도 있고, 한 기기 2인, AI 대전, 방 코드로 하는 친구 초대 대전을 지원하는 3~9이닝 경기로, 잔디색 야구장 판과 점수판, 주사위 테이블로 구성됩니다. 요트 다이스, 주사위 야구, 보드게임 시뮬레이터.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -25,7 +25,7 @@ header div{max-width:1240px;margin:auto;display:flex;align-items:baseline;gap:14
 header h1{font-size:44px}
 header p{margin:0;color:var(--mute);font-size:14px}
 </style>
-<header><div><h1>야추야구</h1><p>요트다이스 족보로 치는 주사위 야구 · 2인 · 3이닝</p></div></header>
+<header><div><h1>야추야구</h1><p>요트다이스 족보로 치는 주사위 야구 · 2인 · 3~9이닝</p></div></header>
 
 <style>
 main{max-width:1240px;margin:auto;padding:16px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px}
@@ -94,7 +94,7 @@ main{max-width:1240px;margin:auto;padding:16px;display:grid;grid-template-column
 .code{font-family:"Do Hyeon";font-size:44px;letter-spacing:.12em;color:var(--gold)}
 .hint{font-size:13px;color:var(--mute);margin:0}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--mute);flex-wrap:wrap}
-.bar-b{display:flex;gap:8px}
+.bar-b{display:flex;gap:8px;flex-wrap:wrap}
 .score td.r small{font-size:11px;color:var(--gold);margin-inline-start:2px}
 .lineups{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--deep);border-radius:12px;padding:10px 12px;font-size:13px}
 .lineups ol{margin:4px 0;padding-inline-start:20px}.lineups li.now{color:var(--gold);font-weight:700}.lineups small{color:var(--mute)}
@@ -171,15 +171,16 @@ main{max-width:1240px;margin:auto;padding:16px;display:grid;grid-template-column
       <li>리롤(2번): 투수가 먼저 잠글 주사위를 정해 나머지를 다시 굴리고(전부 잠그면 그대로), 타자도 잠글 주사위를 정해 나머지를 굴려요. 잠근 주사위는 상쇄되지 않아요.</li>
       <li>조기 제출: 리롤이 남았는데 제출하면 투수가 남은 주사위를 한 번 굴려 상쇄를 시도해요. 조합이 깨지면 남은 리롤로 계속할 수 있어요.</li>
       <li>볼: 투수가 굴린 주사위에 같은 눈이 나오면 그 개수만큼 볼이 올라가요(44 → 볼 2, 444 → 볼 3). 리롤 때는 새로 굴린 주사위만 세요(잠근 3에 새로 3이 나오면 볼 1). 볼 4개면 볼넷.</li>
+      <li>콜드게임: 이닝의 절반(3이닝 2회, 5이닝 3회, 7이닝 4회, 9이닝 5회)부터 말 공격이 끝났을 때 10점 차 이상이면 경기 종료. 홈 팀이 10점 이상 앞서면 초 공격이 끝날 때 바로 끝나요.</li>
       <li>범타: 조합이 없으면 수비가 타자 주사위 2개를 고르고, 투수 주사위 3개를 굴려요. 타자 2개 합에 그 타석의 볼카운트를 더해서 투수 합보다 크면 실책 출루, 아니면 아웃.</li>
     </ol>
   </div>
   <div><h2>스타 선수 모드</h2>
     <ol>
       <li>12명 중 6명이 공개되고, 원정-홈-홈-원정-원정-홈 순서로 한 명씩 뽑아요. 뽑을 때마다 새 선수가 채워져 선택지는 늘 6명이에요.</li>
-      <li>팀마다 스타 3명. 스타 타자는 타순을 정하고, 나머지 타순은 기본 타자가 채워요.</li>
-      <li>매 이닝 수비 시작 때 투수를 골라요. 스타 투수는 한 이닝(3아웃)만 던질 수 있고, 기본 투수는 제한이 없어요.</li>
-      <li>레전드는 마운드에 오르지 않고, 보유만 해도 0.5점이에요.</li>
+      <li>이닝은 3·5·7·9 중에 골라요. 팀당 스타는 3·4·5·6명, 타순은 6·7·8·9명이에요. 스타 타자는 타순을 정하고, 나머지 자리는 기본 타자가 채워요.</li>
+      <li>매 이닝 수비 시작 때 투수를 골라요. 스타 투수는 한 이닝만 던질 수 있고, 기본 투수는 제한이 없어요. 5이닝 이상에서는 1회에 나온 스타 선발이 연속으로 3·4·5이닝(5·7·9이닝 경기)까지 던질 수 있어요. 돌직구는 마지막 이닝 전용이에요.</li>
+      <li>레전드는 보유만 해도 0.5점이에요.</li>
     </ol>
   </div>
   <div><h2>기록</h2><ol class="log" id="log" reversed></ol>
@@ -263,7 +264,7 @@ const r6=()=>1+Math.floor(Math.random()*6);
 const NAMES=['원정','홈'];
 let S, anim=new Set();
 // mode: null(lobby) | local | ai | online
-let M={mode:null,ai:{team:0,lvl:'hard'},on:null,pick:null,err:'',wait:'',star:false};
+let M={mode:null,ai:{team:0,lvl:'hard'},on:null,pick:null,err:'',wait:'',star:false,inn:3};
 const CARDS={
   submarine:{t:'p',n:'잠수함',d:'범타 때 1루 주자가 있으면 병살'},
   leader:{t:'p',n:'리더',d:'실책이 나오면 수비 주사위를 한 번 더 굴려요'},
@@ -273,25 +274,29 @@ const CARDS={
   thief:{t:'b',n:'대도',d:'출루하면 다음 베이스가 비어 있을 때 한 베이스 더 (3루타는 홈스틸)'},
   gambler:{t:'p',n:'승부사',d:'조기 제출 상쇄 굴림 때 주사위 3개를 모두 굴려요'},
   veteran:{t:'b',n:'베테랑',d:'팀이 지고 있으면 첫 굴림의 상쇄 1개를 무시해요'},
-  stone:{t:'p',n:'돌직구',d:'투수 주사위 3개가 모두 같은 눈이면 삼진 (상쇄된 주사위 포함). 3회에만 등판'},
+  stone:{t:'p',n:'돌직구',d:'투수 주사위 3개가 모두 같은 눈이면 삼진 (상쇄된 주사위 포함). 마지막 이닝에만 등판'},
   slugger:{t:'b',n:'거포',d:'마지막 굴림 후 남은 주사위 합이 18 이상이면 홈런'},
   machine:{t:'b',n:'타격 기계',d:'1·3·5, 2·4·6도 커넥트. 커넥트 단타는 주자가 두 베이스 진루'},
   clutch:{t:'b',n:'클러치 히터',d:'2스트라이크에서 친 단타는 2루타'}
 };
 const CARD_IDS=Object.keys(CARDS);
 let IMG={};try{IMG=JSON.parse(document.getElementById('cardimg').textContent)}catch(e){}
-const DORDER=[0,1,1,0,0,1];
+const DFULL=[0,1,1,0,0,1,1,0,0,1,1,0];
+const STARS={3:3,5:4,7:5,9:6},LUN={3:6,5:7,7:8,9:9},SPMAX={5:3,7:4,9:5};
+const NI=()=>S.N||3, DORDER_=()=>DFULL.slice(0,2*STARS[NI()]), LUL=()=>LUN[NI()];
+const DORDER={get length(){return DORDER_().length}};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const isCard=id=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(CARDS,id);
 const cardName=id=>isCard(id)?CARDS[id].n:null;
 
-function fresh(star=M.star){
-  const s={inn:1,half:0,line:[[null,null,null],[null,null,null]],outs:0,bases:[0,0,0],phase:'pitch',P:[],B:[],rr:2,balls:0,msg:{t:'플레이 볼!',d:'투수가 먼저 주사위 3개를 굴려요.'},log:[],over:false,gp:[],combo:null,star:!!star};
+function fresh(star=M.star,N=M.inn){
+  N=[3,5,7,9].includes(N)?N:3;
+  const s={N,inn:1,half:0,line:[Array(N).fill(null),Array(N).fill(null)],outs:0,bases:[0,0,0],phase:'pitch',P:[],B:[],rr:2,balls:0,msg:{t:'플레이 볼!',d:'투수가 먼저 주사위 3개를 굴려요.'},log:[],over:false,gp:[],combo:null,star:!!star};
   if(star){
     const pool=shuffle(CARD_IDS.slice());
     s.draft={shown:pool.splice(0,6),pool,step:0,picks:[[],[]]};
     s.phase='draft';s.msg={t:'스타 선수 드래프트',d:'원정-홈-홈-원정-원정-홈 순서로 한 명씩 뽑아요. 한 명이 뽑힐 때마다 새 선수가 채워져요.'};
-    s.lu=null;s.bi=[0,0];s.pit=[null,null];s.used=[[],[]];s.ready=[false,false];
+    s.lu=null;s.bi=[0,0];s.pit=[null,null];s.used=[[],[]];s.ready=[false,false];s.sp=[null,null];
   }
   return s;
 }
@@ -300,7 +305,7 @@ const eff=k=>tot(k)+(hasLegend(k)?.5:0);
 const curB=()=>S.star&&S.lu?S.lu[batTeam()][S.bi[batTeam()]]:null;
 const curP=()=>S.star?S.pit[pitcherTeam()]:null;
 const hasB=id=>curB()===id, hasP=id=>curP()===id;
-function winText(){const a=eff(0),h=eff(1);return a===h?'무승부':(a>h?'원정':'홈')+' 승리'+((hasLegend(0)||hasLegend(1))&&tot(0)===tot(1)?' (레전드 0.5점)':'')}
+function winText(){const a=eff(0),h=eff(1);if(S.cold)return `${a>h?'원정':'홈'} 승리 (콜드게임)`;return a===h?'무승부':(a>h?'원정':'홈')+' 승리'+((hasLegend(0)||hasLegend(1))&&tot(0)===tot(1)?' (레전드 0.5점)':'')}
 
 const strikes=()=>S.P.filter(x=>x.gone).length;
 const pitcherTeam=()=>1-S.half, batTeam=()=>S.half;
@@ -357,21 +362,23 @@ function endPA(kind,text,bases,adv){
   addLog(text+(runs?` (${runs}점)`:''));
   S.phase='result';
   S.msg={t:text,d:runs?`${NAMES[t]} ${runs}점 득점!`:(kind==='out'||kind==='k'||kind==='dp'?`${S.outs}아웃`:'')};
-  if(S.half===1&&S.inn===3&&eff(1)>eff(0)){S.over=true;S.msg.d+=' 끝내기! 홈 팀 승리'}
+  if(S.half===1&&S.inn===NI()&&eff(1)>eff(0)){S.over=true;S.msg.d+=' 끝내기! 홈 팀 승리'}
 }
 function nextPA(){
   if(S.over){S.phase='over';return}
-  if(S.star&&S.lu){const bt=batTeam();S.bi[bt]=(S.bi[bt]+1)%6}
+  if(S.star&&S.lu){const bt=batTeam();S.bi[bt]=(S.bi[bt]+1)%LUL()}
   let nh=false;
   if(S.outs>=3){
     nh=true;
     if(S.line[batTeam()][S.inn-1]==null)S.line[batTeam()][S.inn-1]=0;
+    const ch=Math.ceil(NI()/2),df=eff(0)-eff(1);
+    if(S.inn>=ch&&((S.half===0&&-df>=10)||(S.half===1&&Math.abs(df)>=10))){S.cold=true;S.over=true;S.phase='over';addLog0(`콜드게임 (${S.inn}회${S.half?'말':'초'} 종료, ${tot(0)}:${tot(1)})`);return}
     S.outs=0;S.bases=[0,0,0];
     if(S.half===0){
-      if(S.inn===3&&eff(1)>eff(0)){S.over=true;S.phase='over';return}
+      if(S.inn===NI()&&eff(1)>eff(0)){S.over=true;S.phase='over';return}
       S.half=1;
     }else{
-      if(S.inn===3){S.over=true;S.phase='over';return}
+      if(S.inn===NI()){S.over=true;S.phase='over';return}
       S.half=0;S.inn++;
     }
     S.msg={t:`${S.inn}회${S.half?'말':'초'}`,d:`${NAMES[batTeam()]} 공격. 투수가 주사위를 굴려요.`};
@@ -380,10 +387,12 @@ function nextPA(){
   if(S.star&&nh)toPChoose();
 }
 function toPChoose(){
-  S.phase='pchoose';S.pit[pitcherTeam()]=null;
-  S.msg={t:`${S.inn}회${S.half?'말':'초'} 투수 선택`,d:`${NAMES[pitcherTeam()]} 팀이 이번 이닝을 맡을 투수를 고르세요. 스타 투수는 한 이닝(3아웃)만 던질 수 있어요.`};
+  S.phase='pchoose';
+  S.msg={t:`${S.inn}회${S.half?'말':'초'} 투수 선택`,d:`${NAMES[pitcherTeam()]} 팀이 이번 이닝을 맡을 투수를 고르세요. 스타 투수는 한 이닝만 던질 수 있어요${NI()>=5?` (1회에 나온 선발은 연속 ${SPMAX[NI()]}이닝까지)`:''}.`};
 }
-function pitchOptions(k){return S.draft.picks[k].filter(id=>CARDS[id].t==='p'&&id!=='legend'&&!S.used[k].includes(id)&&!(id==='stone'&&S.inn<3))}
+function pitchOptions(k){return S.draft.picks[k].filter(id=>CARDS[id].t==='p'&&!S.used[k].includes(id)&&!(id==='stone'&&S.inn<NI()))}
+// 선발 보너스: 5이닝 이상, 1회에 나온 스타 투수는 연속으로 최대 SPMAX이닝
+function canContinue(k){const sp=S.sp&&S.sp[k];return !!(sp&&sp.on&&sp.n<(SPMAX[NI()]||1)&&S.pit[k]===sp.id)}
 function afterBatRoll(){
   if(strikes()>=3){endPA('k','삼진');return}
   if(S.rr>0){const c=bestCombo();if(!c){act.cont();S.msg.t='조합 없음 · '+S.msg.t;return}S.phase='decide';S.msg={t:`${c.n} 완성!`,d:`리롤 ${S.rr}번 남음. 이어서 굴릴지, 지금 제출할지 정하세요.`}}
@@ -442,22 +451,22 @@ const act={
     if(bs>ps)endPA('err',`${dk?'암흑술사! ':''}실책 출루 (${bt} > ${ps})`);else outOrDP(`범타 아웃 (${bt} ≤ ${ps})`);
   },
   next(){nextPA()},
-  reset(){S=fresh(S&&S.star)}
+  reset(){S=fresh(S&&S.star,S&&S.N)}
 };
 function outOrDP(t){if(hasP('submarine')&&S.bases[0]&&S.outs<2)endPA('dp','잠수함! 병살 · '+t);else endPA('out',t)}
 function draftPick(id){
-  const d=S.draft,k=DORDER[d.step];
+  const d=S.draft,k=DORDER_()[d.step];
   const j=d.shown.indexOf(id);if(j<0)return false;
   d.shown.splice(j,1);d.picks[k].push(id);if(d.pool.length)d.shown.push(d.pool.shift());
   d.step++;
   addLog0(`${NAMES[k]} ${d.step}픽: ${CARDS[id].n}`);
-  if(d.step>=6)toLineup();
-  else S.msg={t:`${NAMES[DORDER[d.step]]} 차례 (${d.step+1}/6픽)`,d:`${NAMES[k]}이(가) ${CARDS[id].n}을(를) 데려갔어요.`};
+  if(d.step>=DORDER_().length)toLineup();
+  else S.msg={t:`${NAMES[DORDER_()[d.step]]} 차례 (${d.step+1}/${DORDER_().length}픽)`,d:`${NAMES[k]}이(가) ${CARDS[id].n}을(를) 데려갔어요.`};
   return true;
 }
 function addLog0(t){S.log.unshift(t);S.log.length=Math.min(S.log.length,60)}
 function toLineup(){
-  S.lu=[0,1].map(k=>{const b=S.draft.picks[k].filter(id=>CARDS[id].t==='b');while(b.length<6)b.push(null);return b});
+  S.lu=[0,1].map(k=>{const b=S.draft.picks[k].filter(id=>CARDS[id].t==='b');while(b.length<LUL())b.push(null);return b});
   S.phase='lineup';S.ready=[false,false];
   if(M.mode==='ai')S.ready[1-M.ai.team]=true;
   S.msg={t:'타순 정하기',d:'▲▼로 스타 타자의 타순을 옮기고, 다 되면 준비를 누르세요. 나머지 칸은 능력 없는 기본 타자예요.'};
@@ -465,8 +474,13 @@ function toLineup(){
 function startGame(){S.phase='pitch';S.inn=1;S.half=0;toPChoose()}
 function choosePitcher(id){
   const k=pitcherTeam();
+  if(!S.sp)S.sp=[null,null];
+  if(id==='__cont'){if(!canContinue(k))return false;S.sp[k].n++;S.phase='pitch';S.msg={t:`마운드: ${CARDS[S.pit[k]].n} (선발 ${S.sp[k].n}이닝째)`,d:'투수가 먼저 주사위 3개를 굴려요.'};return true}
   if(id!==null&&!pitchOptions(k).includes(id))return false;
+  if(S.sp[k])S.sp[k].on=false;
+  const first=S.inn===1&&NI()>=5&&id;
   S.pit[k]=id;if(id)S.used[k].push(id);
+  if(first)S.sp[k]={id,n:1,on:true};
   S.phase='pitch';S.msg={t:`마운드: ${id?CARDS[id].n:'기본 투수'}`,d:'투수가 먼저 주사위 3개를 굴려요.'};
   return true;
 }
@@ -485,14 +499,14 @@ function sortDice(){
 ['pitch','bat0','chal','prr','roll'].forEach(k=>{const f=act[k];act[k]=()=>{f();sortDice()}});
 const ACTS={pitch:['pitch'],bat0:['bat0'],decide:['cont','submit'],chal:['chal'],prr:['prr'],lock:['roll'],ground:['def'],result:['next'],over:['reset']};
 const ACTOR={pitch:'p',chal:'p',prr:'p',ground:'p',bat0:'b',decide:'b',lock:'b',pchoose:'p'};
-function actorTeam(){if(S.phase==='draft')return DORDER[S.draft.step];const a=ACTOR[S.phase];return a==='p'?pitcherTeam():a==='b'?batTeam():null}
+function actorTeam(){if(S.phase==='draft')return DORDER_()[S.draft.step];const a=ACTOR[S.phase];return a==='p'?pitcherTeam():a==='b'?batTeam():null}
 function myTeam(){return M.mode==='ai'?M.ai.team:M.mode==='online'?(M.on.role==='host'?0:1):null}
 function myTurn(){const a=actorTeam();if(M.mode==='local'||a==null)return true;return a===myTeam()}
 
 /* 행동 하나를 적용 (로컬·호스트 공통). who: 행동한 팀 (null=로컬) */
 function apply(ev,who){
   const a=actorTeam();
-  if(who!=null&&a!=null&&a!==who)return false;
+  if(ev.t!=='lu'&&ev.t!=='ready'&&who!=null&&a!=null&&a!==who)return false;
   if(ev.t==='a'){
     if(ev.k==='reset'){if(who===1&&M.mode==='online')return false;act.reset();return true}
     if(!(ACTS[S.phase]||[]).includes(ev.k))return false;
@@ -500,7 +514,7 @@ function apply(ev,who){
     act[ev.k]();return true;
   }
   if(ev.t==='dp'){if(S.phase!=='draft'||!isCard(ev.id))return false;return draftPick(ev.id)}
-  if(ev.t==='pc'){if(S.phase!=='pchoose')return false;return choosePitcher(isCard(ev.id)?ev.id:null)}
+  if(ev.t==='pc'){if(S.phase!=='pchoose')return false;return choosePitcher(ev.id==='__cont'?'__cont':isCard(ev.id)?ev.id:null)}
   if(ev.t==='adj'){if(S.phase!=='prr'||!hasP('monster'))return false;return adjust(ev.i|0,ev.d===1?1:-1)}
   if(ev.t==='lu'||ev.t==='ready'){
     if(S.phase!=='lineup')return false;
@@ -511,7 +525,7 @@ function apply(ev,who){
       if(S.ready[0]&&S.ready[1])startGame();return true;
     }
     if(k<0||(who!=null&&who!==k)||S.ready[k])return false;
-    const L=S.lu[k],i=ev.i|0,j=i+(ev.d===1?1:-1);if(i<0||i>5||j<0||j>5)return false;
+    const L=S.lu[k],i=ev.i|0,j=i+(ev.d===1?1:-1);const mx=LUL()-1;if(i<0||i>mx||j<0||j>mx)return false;
     [L[i],L[j]]=[L[j],L[i]];return true;
   }
   if(ev.t==='d'){
@@ -563,10 +577,10 @@ function aiStep(){
     let best=null,bs=-1e9;
     for(const id of S.draft.shown){if(!isCard(id))continue;
       let v=(V[id]||.8)+Math.random()*noise;
-      if(CARDS[id].t==='b'&&nb>=2)v-=.35; if(CARDS[id].t==='p'&&np>=2)v-=.35;
+      const half=Math.ceil(STARS[NI()]/2);if(CARDS[id].t==='b'&&nb>=half)v-=.35; if(CARDS[id].t==='p'&&np>=half)v-=.35;
       if(v>bs){bs=v;best=id}}
     draftPick(best||S.draft.shown[0]);render();return}
-  if(ph==='pchoose'){const o=pitchOptions(pitcherTeam());choosePitcher(o[0]||null);render();return}
+  if(ph==='pchoose'){const k=pitcherTeam();if(canContinue(k)){choosePitcher('__cont');render();return}const o=pitchOptions(k).filter(id=>id!=='stone'||S.inn===NI()).sort((x,y)=>(x==='legend')-(y==='legend'));choosePitcher(o[0]||null);render();return}
   if(ph==='ground'){const al=S.B.filter(x=>!x.gone).sort((x,y)=>x.v-y.v);S.B.forEach(x=>x.sel=false);al.slice(0,2).forEach(x=>x.sel=true);aiBusy=true;render();later('def');return}
   const q={decide:'decide',prr:'pk',lock:'bk'}[ph];if(!q)return;
   aiBusy=true;render();
@@ -702,7 +716,8 @@ function renderLobby(){
     <p class="hint">방을 만든 사람이 원정(선공), 참여한 사람이 홈(후공)이에요. 규칙은 방을 만든 사람이 고른 걸 따라요.${IN_CLAUDE?' 두 사람 모두 이 페이지에 초대받아 있어야 해요.':' 일부 회사·학교 네트워크에서는 연결이 막힐 수 있어요.'}</p>`
     :`<p class="hint">이 화면에서는 온라인 대전에 접속할 수 없어요. 이 페이지에 초대받은 계정으로 로그인한 상태에서 열어야 해요.</p>`}</div>`;
   const rules=`<div class="pick"><span>규칙</span><button data-l="rbase" class="${!M.star?'on':''}">기본<small>주사위만으로</small></button><button data-l="rstar" class="${M.star?'on':''}">스타 선수 모드<small>드래프트로 스타 3명</small></button></div>`;
-  L.innerHTML=`<h2>대전 방식</h2>${rules}<div class="modes">
+  const inns=`<div class="pick"><span>이닝</span>${[3,5,7,9].map(n=>`<button data-l="inn${n}" class="${M.inn===n?'on':''}">${n}이닝${M.star?`<small>스타 ${STARS[n]}명</small>`:''}</button>`).join('')}</div>`;
+  L.innerHTML=`<h2>대전 방식</h2>${rules}${inns}<div class="modes">
     <button data-l="local" class="${m==='local'?'on':''}">한 기기 2인<small>번갈아 가며 플레이</small></button>
     <button data-l="ai" class="${m==='ai'?'on':''}">AI 대전<small>혼자서 컴퓨터와</small></button>
     <button data-l="online" class="${m==='online'?'on':''}">친구 초대 대전<small>방 코드로 각자 기기에서</small></button></div>${sub}${M.err?`<p class="hint" style="color:#ffb4b4">${esc(M.err)}</p>`:''}`;
@@ -722,8 +737,8 @@ function render(){
   $('cnt').innerHTML=`<span>B ${[0,1,2].map(i=>`<i class="dot ${i<bl?'b':''}"></i>`).join('')}</span><span>S ${[0,1].map(i=>`<i class="dot ${i<st?'s':''}"></i>`).join('')}</span><span>O ${[0,1,2].map(i=>`<i class="dot ${i<outs?'o':''}"></i>`).join('')}</span>`;
   const me=myTeam();
   const tag=k=>M.mode==='ai'?(k===me?' (나)':' (AI)'):M.mode==='online'?(k===me?' (나)':' (친구)'):'';
-  $('score').innerHTML=`<tr><th>팀</th><th>1</th><th>2</th><th>3</th><th>R</th></tr>`+[0,1].map(k=>`<tr class="${!S.over&&batTeam()===k?'on':''}"><td>${NAMES[k]}${tag(k)}</td>${S.line[k].map(v=>`<td>${v==null?'':Number(v)|0}</td>`).join('')}<td class="r">${tot(k)}${hasLegend(k)?'<small>+0.5</small>':''}</td></tr>`).join('');
-  const modeName=(S.star?'스타 모드 · ':'')+{local:'한 기기 2인',ai:`AI 대전 · ${M.ai.lvl==='hard'?'강함':'보통'}`,online:M.on?`친구 초대 대전 · 방 ${M.on.code}${M.on.peer?'':(M.on.away?' · 상대 연결 끊김':' · 상대 대기 중')}`:''}[M.mode];
+  $('score').innerHTML=`<tr><th>팀</th>${S.line[0].map((_,i)=>`<th>${i+1}</th>`).join('')}<th>R</th></tr>`+[0,1].map(k=>`<tr class="${!S.over&&batTeam()===k?'on':''}"><td>${NAMES[k]}${tag(k)}</td>${S.line[k].map(v=>`<td>${v==null?'':Number(v)|0}</td>`).join('')}<td class="r">${tot(k)}${hasLegend(k)?'<small>+0.5</small>':''}</td></tr>`).join('');
+  const modeName=`${NI()}이닝 · `+(S.star?'스타 모드 · ':'')+{local:'한 기기 2인',ai:`AI 대전 · ${M.ai.lvl==='hard'?'강함':'보통'}`,online:M.on?`친구 초대 대전 · 방 ${M.on.code}${M.on.peer?'':(M.on.away?' · 상대 연결 끊김':' · 상대 대기 중')}`:''}[M.mode];
   const canReset=S.phase!=='over'&&!(M.mode==='online'&&M.on&&M.on.role==='guest');
   $('bar').innerHTML=`<span>${esc(modeName)}</span><span class="bar-b">${canReset?'<button data-a="reset">새 경기</button>':''}<button data-l="lobby">대전 방식 바꾸기</button></span>`;
   const turn=myTurn();
@@ -766,7 +781,7 @@ function render(){
 function cardHTML(id,kind,extra){
   if(!isCard(id)){const im=IMG[kind==='p'?'basepit':'basebat'];return `<div class="card base ${kind}">${im?`<img src="${im}" alt="">`:`<div class="ph">${kind==='p'?'⚾':'🏏'}</div>`}<b>기본 ${kind==='p'?'투수':'타자'}</b><p>능력 없음</p></div>`}
   const c=CARDS[id];
-  return `<div class="card ${c.t}">${IMG[id]?`<img src="${IMG[id]}" alt="">`:''}<b>${esc(c.n)}</b><small>${c.t==='p'?(id==='legend'?'투수 · 등판 없음':'투수 · 한 이닝'):'타자'}</small><p>${esc(c.d)}</p>${extra||''}</div>`;
+  return `<div class="card ${c.t}">${IMG[id]?`<img src="${IMG[id]}" alt="">`:''}<b>${esc(c.n)}</b><small>${c.t==='p'?'투수 · 한 이닝':'타자'}</small><p>${esc(c.d)}</p>${extra||''}</div>`;
 }
 function renderStar(can){
   const ph=S.phase,sp=S.star&&['draft','lineup','pchoose'].includes(ph);
@@ -783,21 +798,22 @@ function renderStar(can){
   const me=myTeam(),mine=k=>M.mode==='local'||k===me;
   let h='';
   if(ph==='draft'){
-    const d=S.draft,k=DORDER[d.step];
-    h=`<div class="order">${DORDER.map((t,i)=>`<span class="${i===d.step?'cur':i<d.step?'done':''}">${NAMES[t]}</span>`).join('')}</div>
+    const d=S.draft,k=DORDER_()[d.step];
+    h=`<div class="order">${DORDER_().map((t,i)=>`<span class="${i===d.step?'cur':i<d.step?'done':''}">${NAMES[t]}</span>`).join('')}</div>
     <div class="cards">${d.shown.filter(isCard).map(id=>`<button class="pickc" data-dp="${id}" ${can?'':'disabled'}>${cardHTML(id,CARDS[id].t)}</button>`).join('')}</div>
     <div class="teams">${[0,1].map(t=>`<div><b>${NAMES[t]}</b> ${d.picks[t].filter(isCard).map(id=>`<span class="chip ${CARDS[id].t}">${esc(CARDS[id].n)}</span>`).join('')||'<small>아직 없음</small>'}</div>`).join('')}</div>`;
   }else if(ph==='lineup'){
     h=`<div class="teams lu">${[0,1].map(k=>{
       const ed=mine(k)&&!S.ready[k];
-      return `<div><b>${NAMES[k]} 타순</b>${S.ready[k]?' <span class="chip ok">준비 완료</span>':''}<ol>${S.lu[k].map((id,i)=>`<li><span class="${isCard(id)?'star':''}">${esc(cardName(id)||'기본 타자')}</span>${ed&&isCard(id)?`<button data-lu="${k},${i},-1" ${i===0?'disabled':''} aria-label="위로">▲</button><button data-lu="${k},${i},1" ${i===5?'disabled':''} aria-label="아래로">▼</button>`:''}</li>`).join('')}</ol>
+      return `<div><b>${NAMES[k]} 타순</b>${S.ready[k]?' <span class="chip ok">준비 완료</span>':''}<ol>${S.lu[k].map((id,i)=>`<li><span class="${isCard(id)?'star':''}">${esc(cardName(id)||'기본 타자')}</span>${ed&&isCard(id)?`<button data-lu="${k},${i},-1" ${i===0?'disabled':''} aria-label="위로">▲</button><button data-lu="${k},${i},1" ${i===LUL()-1?'disabled':''} aria-label="아래로">▼</button>`:''}</li>`).join('')}</ol>
       <small>스타 투수: ${S.draft.picks[k].filter(id=>isCard(id)&&CARDS[id].t==='p').map(id=>esc(CARDS[id].n)).join(', ')||'없음'}</small>
       ${M.mode!=='local'&&mine(k)?`<div class="acts"><button data-ready="${k}">${S.ready[k]?'준비 취소':'준비 완료'}</button></div>`:''}</div>`}).join('')}</div>
       ${M.mode==='local'?'<div class="acts"><button data-ready="-1">경기 시작</button></div>':''}`;
   }else if(ph==='pchoose'){
     const k=pitcherTeam(),o=pitchOptions(k);
-    const wait=S.draft.picks[k].includes('stone')&&!S.used[k].includes('stone')&&S.inn<3;
-    h=`<div class="cards">${o.map(id=>`<button class="pickc" data-pc="${id}" ${can?'':'disabled'}>${cardHTML(id,'p')}</button>`).join('')}${wait?`<button class="pickc" disabled>${cardHTML('stone','p','<p><b style="font-size:14px;padding:0">3회 전용</b></p>')}</button>`:''}<button class="pickc" data-pc="base" ${can?'':'disabled'}>${cardHTML(null,'p')}</button></div>`;
+    const wait=S.draft.picks[k].includes('stone')&&!S.used[k].includes('stone')&&S.inn<NI();
+    const cc=canContinue(k)?`<button class="pickc" data-pc="__cont" ${can?'':'disabled'}>${cardHTML(S.pit[k],'p',`<p><b style="font-size:14px;padding:0">계속 던지기 (${S.sp[k].n+1}/${SPMAX[NI()]}이닝째)</b></p>`)}</button>`:'';
+    h=`<div class="cards">${cc}${o.map(id=>`<button class="pickc" data-pc="${id}" ${can?'':'disabled'}>${cardHTML(id,'p')}</button>`).join('')}${wait?`<button class="pickc" disabled>${cardHTML('stone','p',`<p><b style="font-size:14px;padding:0">${NI()}회 전용</b></p>`)}</button>`:''}<button class="pickc" data-pc="base" ${can?'':'disabled'}>${cardHTML(null,'p')}</button></div>`;
   }
   $('stars').innerHTML=h;
 }
@@ -820,6 +836,7 @@ document.addEventListener('click',e=>{
     if(k==='lobby'){leaveOnline();M.wait='';clearTimeout(aiTimer);aiTimer=null;aiBusy=false;M.mode=null;M.pick=null;render();return}
     if(k==='local'){M.mode='local';S=fresh();render();return}
     if(k==='ai'||k==='online'){M.pick=k;renderLobby();return}
+    if(/^inn[3579]$/.test(k)){M.inn=+k.slice(3);renderLobby();return}
     if(k==='rbase'||k==='rstar'){M.star=k==='rstar';renderLobby();return}
     if(k==='team0'||k==='team1'){M.ai.team=+k.slice(-1);renderLobby();return}
     if(k==='lvnormal'||k==='lvhard'){M.ai.lvl=k.slice(2);renderLobby();return}
