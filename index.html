@@ -273,7 +273,7 @@ const CARDS={
   thief:{t:'b',n:'대도',d:'출루하면 다음 베이스가 비어 있을 때 한 베이스 더 (3루타는 홈스틸)'},
   gambler:{t:'p',n:'승부사',d:'조기 제출 상쇄 굴림 때 주사위 3개를 모두 굴려요'},
   veteran:{t:'b',n:'베테랑',d:'팀이 지고 있으면 첫 굴림의 상쇄 1개를 무시해요'},
-  stone:{t:'p',n:'돌직구',d:'투수 주사위 3개가 모두 같은 눈이면 삼진'},
+  stone:{t:'p',n:'돌직구',d:'투수 주사위 3개가 모두 같은 눈이면 삼진 (상쇄된 주사위 포함). 3회에만 등판'},
   slugger:{t:'b',n:'거포',d:'마지막 굴림 후 남은 주사위 합이 18 이상이면 홈런'},
   machine:{t:'b',n:'타격 기계',d:'1·3·5, 2·4·6도 커넥트. 커넥트 단타는 주자가 두 베이스 진루'},
   clutch:{t:'b',n:'클러치 히터',d:'2스트라이크에서 친 단타는 2루타'}
@@ -334,7 +334,7 @@ function cancelNew(newIdx,ign=0){
 }
 function stoneK(){
   if(!hasP('stone'))return false;
-  const al=S.P.filter(x=>!x.gone);
+  const al=S.P;
   if(al.length===3&&al.every(x=>x.v===al[0].v)){endPA('k',`돌직구! ${al[0].v}·${al[0].v}·${al[0].v} 삼진`);return true}
   return false;
 }
@@ -383,7 +383,7 @@ function toPChoose(){
   S.phase='pchoose';S.pit[pitcherTeam()]=null;
   S.msg={t:`${S.inn}회${S.half?'말':'초'} 투수 선택`,d:`${NAMES[pitcherTeam()]} 팀이 이번 이닝을 맡을 투수를 고르세요. 스타 투수는 한 이닝(3아웃)만 던질 수 있어요.`};
 }
-function pitchOptions(k){return S.draft.picks[k].filter(id=>CARDS[id].t==='p'&&id!=='legend'&&!S.used[k].includes(id))}
+function pitchOptions(k){return S.draft.picks[k].filter(id=>CARDS[id].t==='p'&&id!=='legend'&&!S.used[k].includes(id)&&!(id==='stone'&&S.inn<3))}
 function afterBatRoll(){
   if(strikes()>=3){endPA('k','삼진');return}
   if(S.rr>0){const c=bestCombo();if(!c){act.cont();S.msg.t='조합 없음 · '+S.msg.t;return}S.phase='decide';S.msg={t:`${c.n} 완성!`,d:`리롤 ${S.rr}번 남음. 이어서 굴릴지, 지금 제출할지 정하세요.`}}
@@ -796,7 +796,8 @@ function renderStar(can){
       ${M.mode==='local'?'<div class="acts"><button data-ready="-1">경기 시작</button></div>':''}`;
   }else if(ph==='pchoose'){
     const k=pitcherTeam(),o=pitchOptions(k);
-    h=`<div class="cards">${o.map(id=>`<button class="pickc" data-pc="${id}" ${can?'':'disabled'}>${cardHTML(id,'p')}</button>`).join('')}<button class="pickc" data-pc="base" ${can?'':'disabled'}>${cardHTML(null,'p')}</button></div>`;
+    const wait=S.draft.picks[k].includes('stone')&&!S.used[k].includes('stone')&&S.inn<3;
+    h=`<div class="cards">${o.map(id=>`<button class="pickc" data-pc="${id}" ${can?'':'disabled'}>${cardHTML(id,'p')}</button>`).join('')}${wait?`<button class="pickc" disabled>${cardHTML('stone','p','<p><b style="font-size:14px;padding:0">3회 전용</b></p>')}</button>`:''}<button class="pickc" data-pc="base" ${can?'':'disabled'}>${cardHTML(null,'p')}</button></div>`;
   }
   $('stars').innerHTML=h;
 }
