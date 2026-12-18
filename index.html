@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>야추야구</title>
-<meta name="claude:search" content="야추야구는 요트다이스 족보로 안타를 만드는 2인용 주사위 야구 게임입니다. 투수는 주사위 3개로 타자 주사위를 상쇄하고, 타자는 주사위 5개를 리롤하며 조합을 노립니다. 스타 선수 12명을 드래프트하는 모드도 있고, 한 기기 2인, AI 대전, 방 코드로 하는 친구 초대 대전을 지원하는 3~9이닝 경기로, 잔디색 야구장 판과 점수판, 주사위 테이블로 구성됩니다. 요트 다이스, 주사위 야구, 보드게임 시뮬레이터.">
+<meta name="claude:search" content="야추야구는 요트다이스 족보로 안타를 만드는 2인용 주사위 야구 게임입니다. 투수는 주사위 3개로 타자 주사위를 상쇄하고, 타자는 주사위 5개를 리롤하며 조합을 노립니다. 단계별 튜토리얼과 스타 선수 12명을 드래프트하는 모드가 있고, 한 기기 2인, AI 대전, 방 코드로 하는 친구 초대 대전을 지원하는 3~9이닝 경기로, 잔디색 야구장 판과 점수판, 주사위 테이블로 구성됩니다. 요트 다이스, 주사위 야구, 보드게임 시뮬레이터.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -95,6 +95,20 @@ main{max-width:1240px;margin:auto;padding:16px;display:grid;grid-template-column
 .hint{font-size:13px;color:var(--mute);margin:0}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--mute);flex-wrap:wrap}
 .bar-b{display:flex;gap:8px;flex-wrap:wrap}
+.coach{background:#fff8d6;color:#2a2410;border-radius:14px;padding:14px 16px;display:grid;gap:8px;border:3px solid var(--gold)}
+.coach p{margin:0;font-size:16px;line-height:1.55}.coach b{color:#9a3d00}
+.coach .cstep{font-size:12px;color:#7a6a30;font-weight:700}
+.chead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cquit{border:0;background:none;color:#7a6a30;font-size:12px;text-decoration:underline;padding:4px;cursor:pointer;min-height:28px}
+.coach .acts button{background:#2a2410;color:#fff8d6}.coach .acts button.alt{background:#0000;color:#2a2410;border:2px solid #2a241055}
+.tutglow{box-shadow:0 0 0 4px #fff,0 0 0 8px var(--gold);animation:glow 1.2s infinite}
+@keyframes glow{50%{box-shadow:0 0 0 4px #fff,0 0 0 12px #ffd23f88}}
+.pickc.tutdie{border-radius:14px;box-shadow:0 0 0 3px #fff,0 0 0 8px #3fb6ff;animation:cglow 1s infinite}
+@keyframes cglow{50%{box-shadow:0 0 0 3px #fff,0 0 0 13px #3fb6ff66}}
+.die.tutdie{box-shadow:0 0 0 3px #fff,0 0 0 7px #3fb6ff;animation:dglow 1s infinite}
+@keyframes dglow{50%{box-shadow:0 0 0 3px #fff,0 0 0 11px #3fb6ff66}}
+.coach.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .score td.r small{font-size:11px;color:var(--gold);margin-inline-start:2px}
 .lineups{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--deep);border-radius:12px;padding:10px 12px;font-size:13px}
 .lineups ol{margin:4px 0;padding-inline-start:20px}.lineups li.now{color:var(--gold);font-weight:700}.lineups small{color:var(--mute)}
@@ -130,6 +144,7 @@ main{max-width:1240px;margin:auto;padding:16px;display:grid;grid-template-column
 <section class="table" aria-label="주사위 테이블">
   <div class="lobby" id="lobby" hidden></div>
   <div id="game" class="table" style="padding:0;background:none">
+  <div class="coach" id="coach" hidden aria-live="polite"></div>
   <div class="bar" id="bar"></div>
   <div class="who" id="who"></div>
   <div class="match" id="match" hidden></div>
@@ -260,7 +275,7 @@ const AIE=(()=>{
 const $=i=>document.getElementById(i);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
-const r6=()=>1+Math.floor(Math.random()*6);
+let TQ=[];const r6=()=>TQ.length?TQ.shift():1+Math.floor(Math.random()*6);
 const NAMES=['원정','홈'];
 let S, anim=new Set();
 // mode: null(lobby) | local | ai | online
@@ -501,7 +516,7 @@ const ACTS={pitch:['pitch'],bat0:['bat0'],decide:['cont','submit'],chal:['chal']
 const ACTOR={pitch:'p',chal:'p',prr:'p',ground:'p',bat0:'b',decide:'b',lock:'b',pchoose:'p'};
 function actorTeam(){if(S.phase==='draft')return DORDER_()[S.draft.step];const a=ACTOR[S.phase];return a==='p'?pitcherTeam():a==='b'?batTeam():null}
 function myTeam(){return M.mode==='ai'?M.ai.team:M.mode==='online'?(M.on.role==='host'?0:1):null}
-function myTurn(){const a=actorTeam();if(M.mode==='local'||a==null)return true;return a===myTeam()}
+function myTurn(){const a=actorTeam();if(M.mode==='local'||M.mode==='tut'||a==null)return true;return a===myTeam()}
 
 /* 행동 하나를 적용 (로컬·호스트 공통). who: 행동한 팀 (null=로컬) */
 function apply(ev,who){
@@ -718,6 +733,7 @@ function renderLobby(){
   const rules=`<div class="pick"><span>규칙</span><button data-l="rbase" class="${!M.star?'on':''}">기본<small>주사위만으로</small></button><button data-l="rstar" class="${M.star?'on':''}">스타 선수 모드<small>드래프트로 스타 3명</small></button></div>`;
   const inns=`<div class="pick"><span>이닝</span>${[3,5,7,9].map(n=>`<button data-l="inn${n}" class="${M.inn===n?'on':''}">${n}이닝${M.star?`<small>스타 ${STARS[n]}명</small>`:''}</button>`).join('')}</div>`;
   L.innerHTML=`<h2>대전 방식</h2>${rules}${inns}<div class="modes">
+    <button data-l="tut">${M.star?'스타 모드 튜토리얼':'튜토리얼'}<small>${M.star?'드래프트·타순·투수 선택':'처음이라면 여기부터'}</small></button>
     <button data-l="local" class="${m==='local'?'on':''}">한 기기 2인<small>번갈아 가며 플레이</small></button>
     <button data-l="ai" class="${m==='ai'?'on':''}">AI 대전<small>혼자서 컴퓨터와</small></button>
     <button data-l="online" class="${m==='online'?'on':''}">친구 초대 대전<small>방 코드로 각자 기기에서</small></button></div>${sub}${M.err?`<p class="hint" style="color:#ffb4b4">${esc(M.err)}</p>`:''}`;
@@ -738,9 +754,9 @@ function render(){
   const me=myTeam();
   const tag=k=>M.mode==='ai'?(k===me?' (나)':' (AI)'):M.mode==='online'?(k===me?' (나)':' (친구)'):'';
   $('score').innerHTML=`<tr><th>팀</th>${S.line[0].map((_,i)=>`<th>${i+1}</th>`).join('')}<th>R</th></tr>`+[0,1].map(k=>`<tr class="${!S.over&&batTeam()===k?'on':''}"><td>${NAMES[k]}${tag(k)}</td>${S.line[k].map(v=>`<td>${v==null?'':Number(v)|0}</td>`).join('')}<td class="r">${tot(k)}${hasLegend(k)?'<small>+0.5</small>':''}</td></tr>`).join('');
-  const modeName=`${NI()}이닝 · `+(S.star?'스타 모드 · ':'')+{local:'한 기기 2인',ai:`AI 대전 · ${M.ai.lvl==='hard'?'강함':'보통'}`,online:M.on?`친구 초대 대전 · 방 ${M.on.code}${M.on.peer?'':(M.on.away?' · 상대 연결 끊김':' · 상대 대기 중')}`:''}[M.mode];
-  const canReset=S.phase!=='over'&&!(M.mode==='online'&&M.on&&M.on.role==='guest');
-  $('bar').innerHTML=`<span>${esc(modeName)}</span><span class="bar-b">${canReset?'<button data-a="reset">새 경기</button>':''}<button data-l="lobby">대전 방식 바꾸기</button></span>`;
+  const modeName=M.mode==='tut'?'튜토리얼':`${NI()}이닝 · `+(S.star?'스타 모드 · ':'')+{local:'한 기기 2인',ai:`AI 대전 · ${M.ai.lvl==='hard'?'강함':'보통'}`,online:M.on?`친구 초대 대전 · 방 ${M.on.code}${M.on.peer?'':(M.on.away?' · 상대 연결 끊김':' · 상대 대기 중')}`:''}[M.mode];
+  const canReset=S.phase!=='over'&&M.mode!=='tut'&&!(M.mode==='online'&&M.on&&M.on.role==='guest');
+  $('bar').innerHTML=`<span>${esc(modeName)}</span><span class="bar-b">${canReset?'<button data-a="reset">새 경기</button>':''}${M.mode==='tut'?'':'<button data-l="lobby">대전 방식 바꾸기</button>'}</span>`;
   const turn=myTurn();
   const waiting=M.mode==='online'&&M.on&&!M.on.peer;
   const who=actorTeam();
@@ -773,6 +789,7 @@ function render(){
   if(showActs&&dis[ph]){const bt=$('acts').querySelector('button');if(bt)bt.disabled=true}
   $('log').innerHTML=S.log.slice(0,60).map(t=>`<li>${esc(t)}</li>`).join('');
   renderStar(can&&!waiting);
+  renderCoach();
   anim.clear();
   broadcast();
   aiTick();
@@ -795,7 +812,7 @@ function renderStar(can){
   $('order').hidden=!(S.star&&S.lu);
   if(S.star&&S.lu)$('order').innerHTML=[0,1].map(k=>`<div><b>${NAMES[k]}</b><ol>${S.lu[k].map((id,i)=>`<li class="${!S.over&&batTeam()===k&&S.bi[k]===i&&!sp?'now':''}">${esc(cardName(id)||'기본 타자')}</li>`).join('')}</ol><small>투수: ${S.draft.picks[k].filter(id=>isCard(id)&&CARDS[id].t==='p').map(id=>esc(CARDS[id].n)+(S.used[k].includes(id)?'(등판)':'')).join(', ')||'없음'}</small></div>`).join('');
   if(!sp)return;
-  const me=myTeam(),mine=k=>M.mode==='local'||k===me;
+  const loc=M.mode==='local'||M.mode==='tut',me=myTeam(),mine=k=>loc||k===me;
   let h='';
   if(ph==='draft'){
     const d=S.draft,k=DORDER_()[d.step];
@@ -807,8 +824,8 @@ function renderStar(can){
       const ed=mine(k)&&!S.ready[k];
       return `<div><b>${NAMES[k]} 타순</b>${S.ready[k]?' <span class="chip ok">준비 완료</span>':''}<ol>${S.lu[k].map((id,i)=>`<li><span class="${isCard(id)?'star':''}">${esc(cardName(id)||'기본 타자')}</span>${ed&&isCard(id)?`<button data-lu="${k},${i},-1" ${i===0?'disabled':''} aria-label="위로">▲</button><button data-lu="${k},${i},1" ${i===LUL()-1?'disabled':''} aria-label="아래로">▼</button>`:''}</li>`).join('')}</ol>
       <small>스타 투수: ${S.draft.picks[k].filter(id=>isCard(id)&&CARDS[id].t==='p').map(id=>esc(CARDS[id].n)).join(', ')||'없음'}</small>
-      ${M.mode!=='local'&&mine(k)?`<div class="acts"><button data-ready="${k}">${S.ready[k]?'준비 취소':'준비 완료'}</button></div>`:''}</div>`}).join('')}</div>
-      ${M.mode==='local'?'<div class="acts"><button data-ready="-1">경기 시작</button></div>':''}`;
+      ${!loc&&mine(k)?`<div class="acts"><button data-ready="${k}">${S.ready[k]?'준비 취소':'준비 완료'}</button></div>`:''}</div>`}).join('')}</div>
+      ${loc?'<div class="acts"><button data-ready="-1">경기 시작</button></div>':''}`;
   }else if(ph==='pchoose'){
     const k=pitcherTeam(),o=pitchOptions(k);
     const wait=S.draft.picks[k].includes('stone')&&!S.used[k].includes('stone')&&S.inn<NI();
@@ -822,7 +839,98 @@ function mini(id,kind){
   const c=CARDS[id];return `<div class="mc">${IMG[id]?`<img src="${IMG[id]}" alt="">`:''}<div><b>${esc(c.n)}</b><small>${esc(c.d)}</small></div></div>`;
 }
 
+/* ---------- 튜토리얼 ---------- */
+const alive=a=>a.filter(x=>!x.gone);
+const locked=(a,vals)=>{const l=alive(a).filter(x=>x.lock).map(x=>x.v).sort().join();return l===vals.slice().sort().join()};
+const TUT=[
+ {t:'야추야구에 온 걸 환영해요! 투수는 주사위 3개, 타자는 주사위 5개로 대결해요. 타자는 요트다이스처럼 족보를 만들어 안타를 치고, 투수는 같은 눈으로 타자 주사위를 지워서 막아요. 한 이닝을 직접 해 보면서 배워 봐요.'},
+ {t:'먼저 투수가 던져요. <b>투수 투구</b>를 누르세요.',q:[2,4,6],ok:e=>e.k==='pitch',done:()=>S.phase==='bat0'},
+ {t:'투수 주사위는 2·4·6이에요. 이제 타자 차례, <b>타격</b>을 누르세요.',q:[3,3,3,5,6],ok:e=>e.k==='bat0',done:()=>S.phase==='decide'},
+ {t:'타자 주사위 6이 투수 주사위 6과 <b>상쇄</b>돼서 둘 다 지워졌어요. 상쇄될 때마다 <b>스트라이크</b> 1개, 3개면 삼진이에요.<br>남은 3·3·3은 같은 눈 3개, <b>트리오</b>예요. 단타 조합이 완성됐어요!'},
+ {t:'조합이 생기면 더 큰 조합을 노려 <b>계속 굴리거나</b>, 지금 조합으로 <b>제출</b>할 수 있어요. 이번엔 <b>지금 제출</b>을 눌러 보세요.',q:[1,4],ok:e=>e.k==='submit',done:()=>S.phase==='chal'},
+ {t:'리롤을 남기고 일찍 제출하면, 투수가 남은 주사위로 한 번 더 상쇄를 노려요. <b>투수 상쇄 굴림</b>을 누르세요.',ok:e=>e.k==='chal',done:()=>S.phase==='result'},
+ {t:'투수가 1·4를 굴려 아무것도 지우지 못했어요. 조합을 지켜서 <b>단타</b>! 주자가 1루에 나갔어요. <b>다음 타자</b>를 누르세요.',ok:e=>e.k==='next',done:()=>S.phase==='pitch'},
+ {t:'두 번째 타석이에요. <b>투수 투구</b>.',q:[2,5,6],ok:e=>e.k==='pitch',done:()=>S.phase==='bat0'},
+ {t:'<b>타격</b>.',q:[1,1,3,4,6],ok:e=>e.k==='bat0',done:()=>S.phase==='prr'},
+ {t:'6이 상쇄돼 1스트라이크. 남은 1·1·3·4로는 조합이 없어서 자동으로 <b>리롤</b>로 넘어가요. 리롤은 타석마다 2번까지예요.<br>리롤 전에는 투수가 먼저 자기 주사위를 다시 굴릴 기회를 가져요.'},
+ {t:'투수 주사위를 누르면 <b>잠금</b>(노란 테두리)이 돼서 그대로 남아요. 2와 5를 둘 다 잠그고 <b>그대로 두기</b>를 누르세요.',dk:'pit',dv:'all',dm:'lock',ok:e=>e.t==='d'&&e.k==='pit'||(e.k==='prr'&&alive(S.P).every(x=>x.lock)),done:()=>S.phase==='lock'},
+ {t:'이번엔 타자가 리롤해요. <b>1 두 개를 눌러 잠그고</b>, <b>나머지 굴리기</b>를 누르세요. 잠근 주사위는 상쇄되지 않아요.',dk:'bat',dv:[1,1],dm:'lock',q:[1,5],ok:e=>e.t==='d'&&e.k==='bat'||(e.k==='roll'&&locked(S.B,[1,1])),done:()=>S.phase==='decide'},
+ {t:'1이 또 나와서 1·1·1 트리오! 하지만 새로 굴린 5가 투수 5와 상쇄돼 <b>2스트라이크</b>가 됐어요.'},
+ {t:'스트라이크가 쌓였을 때 일찍 제출하면 어떻게 될까요? <b>지금 제출</b>.',q:[1],ok:e=>e.k==='submit',done:()=>S.phase==='chal'},
+ {t:'<b>투수 상쇄 굴림</b>.',ok:e=>e.k==='chal',done:()=>S.phase==='result'},
+ {t:'투수가 1을 굴려 타자의 1을 지웠어요. 3스트라이크, <b>삼진</b>! 스트라이크가 많을 때 조기 제출은 위험해요. <b>다음 타자</b>.',ok:e=>e.k==='next',done:()=>S.phase==='pitch'},
+ {t:'세 번째 타석. <b>투수 투구</b>.',q:[3,3,5],ok:e=>e.k==='pitch',done:()=>S.phase==='bat0'},
+ {t:'투수가 굴린 주사위에 같은 눈(3·3)이 나오면 그 개수만큼 <b>볼</b>이에요. 볼 2개! 볼 4개면 볼넷이에요. <b>타격</b>.',q:[1,2,4,6,6],ok:e=>e.k==='bat0',done:()=>S.phase==='prr'},
+ {t:'조합이 없어요. 투수는 이번에도 주사위를 전부 잠그고 <b>그대로 두기</b>.',dk:'pit',dv:'all',dm:'lock',ok:e=>e.t==='d'&&e.k==='pit'||(e.k==='prr'&&alive(S.P).every(x=>x.lock)),done:()=>S.phase==='lock'},
+ {t:'타자는 <b>6 두 개를 잠그고</b> 나머지를 굴려요.',dk:'bat',dv:[6,6],dm:'lock',q:[5,2,1],ok:e=>e.t==='d'&&e.k==='bat'||(e.k==='roll'&&locked(S.B,[6,6])),done:()=>S.phase==='prr'},
+ {t:'5가 상쇄돼 1스트라이크, 조합은 여전히 없어요. 투수 <b>그대로 두기</b>.',dk:'pit',dv:'all',dm:'lock',ok:e=>e.t==='d'&&e.k==='pit'||(e.k==='prr'&&alive(S.P).every(x=>x.lock)),done:()=>S.phase==='lock'},
+ {t:'마지막 리롤이에요. 다시 <b>6 두 개를 잠그고</b> 굴리세요.',dk:'bat',dv:[6,6],dm:'lock',q:[4,1],ok:e=>e.t==='d'&&e.k==='bat'||(e.k==='roll'&&locked(S.B,[6,6])),done:()=>S.phase==='ground'},
+ {t:'리롤을 다 써도 조합이 없으면 <b>범타 판정</b>이에요. 수비가 타자 주사위 2개를 고르는데, 보통 가장 낮은 걸 골라요. <b>1과 4를 고르고</b> <b>수비 판정</b>을 누르세요.<br>타자는 고른 2개 합(5)에 <b>볼카운트(2)</b>를 더해 7, 투수는 주사위 3개 합으로 겨뤄요.',dk:'bat',dv:[1,4],dm:'sel',q:[2,1,2],ok:e=>(e.t==='d'&&e.k==='bat'&&[1,4].includes(S.B[e.i]&&S.B[e.i].v))||e.k==='def',done:()=>S.phase==='result'},
+ {t:'타자 7 > 투수 5라서 <b>실책 출루</b>! 같거나 작으면 범타 아웃이에요. 주자 1·2루. <b>다음 타자</b>.',ok:e=>e.k==='next',done:()=>S.phase==='pitch'},
+ {t:'네 번째 타석. <b>투수 투구</b>.',q:[4,4,4],ok:e=>e.k==='pitch',done:()=>S.phase==='bat0'},
+ {t:'4가 세 개라서 단번에 <b>볼 3개</b>! <b>타격</b>.',q:[1,2,2,5,6],ok:e=>e.k==='bat0',done:()=>S.phase==='prr'},
+ {t:'리롤 때는 <b>새로 굴린 주사위만</b> 볼로 세요. 투수가 <b>4 두 개를 잠그고</b> 하나만 굴려 봐요.',dk:'pit',dv:[4,4],dm:'lock',q:[4],ok:e=>e.t==='d'&&e.k==='pit'||(e.k==='prr'&&alive(S.P).filter(x=>x.lock).length===2),done:()=>S.phase==='result'},
+ {t:'새로 굴린 주사위가 또 4라서 볼 1개 추가, <b>볼넷</b>! 주자 만루예요. <b>다음 타자</b>.',ok:e=>e.k==='next',done:()=>S.phase==='pitch'},
+ {t:'만루 찬스! <b>투수 투구</b>.',q:[1,2,3],ok:e=>e.k==='pitch',done:()=>S.phase==='bat0'},
+ {t:'<b>타격</b>.',q:[6,6,6,6,6],ok:e=>e.k==='bat0',done:()=>S.phase==='decide'},
+ {t:'6이 다섯 개, <b>요트</b>예요!<br>족보 정리: <b>단타</b> 트리오(같은 눈 3)·커넥트(연속 3) / <b>2루타</b> 투페어·스몰 스트레이트(연속 4) / <b>3루타</b> 쿼드(같은 눈 4) / <b>홈런</b> 풀하우스·라지 스트레이트(연속 5)·요트'},
+ {t:'<b>지금 제출</b>하고 상쇄 굴림을 버텨 봐요.',q:[5,4,2],ok:e=>e.k==='submit',done:()=>S.phase==='chal'},
+ {t:'<b>투수 상쇄 굴림</b>.',ok:e=>e.k==='chal',done:()=>S.phase==='result'},
+ {t:'<b>만루 홈런!</b> 튜토리얼 끝이에요.<br>실제 경기에서는 3·5·7·9이닝을 고를 수 있고, 같은 점수면 무승부예요. <b>스타 선수 모드</b>에서는 능력 있는 선수 카드를 드래프트해서 타순과 투수를 직접 꾸려요.',end:true}
+];
+const TUT2=[
+ {t:'<b>스타 선수 모드</b>에서는 능력 있는 스타 선수 카드 12장 중에서 팀마다 3명(3이닝 기준)을 데려가요. 나머지 자리는 능력 없는 기본 선수가 채워요. 빨간 테두리는 투수, 파란 테두리는 타자예요.'},
+ {t:'드래프트는 <b>원정-홈-홈-원정-원정-홈</b> 순서예요. 원정 1픽, <b>거포</b>를 데려가 보세요.',card:'slugger',ok:e=>e.t==='dp'&&e.id==='slugger',done:()=>S.draft.step===1},
+ {t:'한 명이 뽑히면 남은 카드 중 한 장이 채워져서 선택지는 늘 6장이에요. 이제 홈이 <b>2명 연속</b>으로 뽑아요. <b>잠수함</b>부터.',card:'submarine',ok:e=>e.t==='dp'&&e.id==='submarine',done:()=>S.draft.step===2},
+ {t:'홈의 두 번째 픽, <b>클러치 히터</b>.',card:'clutch',ok:e=>e.t==='dp'&&e.id==='clutch',done:()=>S.draft.step===3},
+ {t:'다시 원정이 2명. <b>승부사</b>를 데려가요.',card:'gambler',ok:e=>e.t==='dp'&&e.id==='gambler',done:()=>S.draft.step===4},
+ {t:'원정 두 번째, 새로 채워진 <b>타격 기계</b>.',card:'machine',ok:e=>e.t==='dp'&&e.id==='machine',done:()=>S.draft.step===5},
+ {t:'마지막은 홈, <b>암흑술사</b>. 상대가 노리는 선수를 먼저 데려가 견제하는 것도 드래프트의 재미예요.',card:'darkmage',ok:e=>e.t==='dp'&&e.id==='darkmage',done:()=>S.phase==='lineup'},
+ {t:'이제 <b>타순</b>을 정해요. 스타 타자 옆 ▲▼로 순서를 바꿀 수 있어요. 원정의 <b>타격 기계</b>를 ▲로 1번에 올려 보세요. 출루를 잘하는 타자를 앞에 두면 거포가 불러들이기 좋아요.',lu:1,ok:e=>e.t==='lu'&&e.team===0,done:()=>S.lu[0][0]==='machine'},
+ {t:'홈 타순은 그대로 두고 <b>경기 시작</b>을 누르세요. (혼자 하는 대전에서는 각자 자기 팀 타순을 정하고 준비 완료를 눌러요.)',ok:e=>e.t==='ready'&&e.team===-1,ready:1,done:()=>S.phase==='pchoose'},
+ {t:'매 이닝 수비를 시작할 때 <b>투수</b>를 골라요. 1회초는 홈이 수비예요. 스타 투수는 <b>한 이닝만</b> 던지고 다시 못 나와요. 기본 투수는 제한 없이 던질 수 있어요.<br>단, <b>5이닝 이상 경기</b>에서 1회에 올린 스타 투수는 <b>선발</b>이라 연속으로 더 던질 수 있어요. 5이닝은 3이닝까지, 7이닝은 4이닝까지, 9이닝은 5이닝까지예요. 다음 이닝에 <b>계속 던지기</b> 카드를 고르면 돼요.<br>이번엔 <b>잠수함</b>을 올려 보세요. 범타 때 1루 주자가 있으면 병살을 잡아요.',card:'submarine',ok:e=>e.t==='pc'&&e.id==='submarine',done:()=>S.phase==='pitch'},
+ {t:'위쪽에 지금 <b>타석의 타자 카드 VS 마운드 투수 카드</b>가 보이고, 경기장 아래에 양 팀 <b>타순</b>과 지금 타자가 표시돼요. 능력이 발동하면 결과 문구로 알려 줘요.<br><b>돌직구</b>는 마지막 이닝에만 올릴 수 있어요.'},
+ {t:'스타 모드 튜토리얼 끝! 이 경기를 그대로 이어서 해 봐도 돼요.',end:true,cont:true}
+];
+let TL=TUT,tutI=0;
+function tutEnter(){const st=TL[tutI];if(st&&st.q)TQ=st.q.slice()}
+function startTut(){M.mode='tut';M.star=false;TL=TUT;S=fresh(false,3);S.msg={t:'튜토리얼',d:'안내를 따라 해 보세요.'};tutI=0;TQ=[];tutEnter();render()}
+function startStarTut(){M.mode='tut';M.star=true;TL=TUT2;S=fresh(true,3);
+  S.draft.shown=['slugger','submarine','clutch','gambler','thief','monster'];S.draft.pool=['machine','leader','darkmage','veteran','stone','legend'];
+  tutI=0;TQ=[];render()}
+function tutNext(){tutI=Math.min(TL.length-1,tutI+1);tutEnter();render()}
+function renderCoach(){
+  const c=$('coach');if(M.mode!=='tut'){c.hidden=true;return}
+  const st=TL[tutI];c.hidden=false;
+  c.innerHTML=`<div class="chead"><span class="cstep">${TL===TUT2?'스타 모드 ':''}튜토리얼 ${tutI+1} / ${TL.length}</span>${st.end?'':'<button class="cquit" data-tutquit="1">그만하기</button>'}</div><p>${st.t}</p>${!st.ok||st.end?`<div class="acts">${!st.ok&&!st.end?'<button data-tut="next">다음</button>':''}${st.end&&TL===TUT?'<button data-tutstar="1">스타 모드 튜토리얼</button>':''}${st.cont?'<button data-tutcont="1">이 경기 계속하기</button>':''}${st.end?'<button data-l="lobby"'+(TL===TUT?' class="alt"':'')+'>대전 방식 고르기</button>':''}</div>`:''}`;
+  document.querySelectorAll('.tutglow,.tutdie').forEach(x=>x.classList.remove('tutglow','tutdie'));
+  if(st.ok&&!st.end){
+    let need=[];
+    if(st.dk){
+      const arr=st.dk==='pit'?S.P:S.B,f=st.dm==='sel'?'sel':'lock';
+      const al=arr.map((x,i)=>({x,i})).filter(o=>!o.x.gone);
+      if(st.dv==='all')need=al.filter(o=>!o.x[f]).map(o=>o.i);
+      else{const left=st.dv.slice();al.filter(o=>o.x[f]).forEach(o=>{const j=left.indexOf(o.x.v);if(j>=0)left.splice(j,1)});
+        al.filter(o=>!o.x[f]).forEach(o=>{const j=left.indexOf(o.x.v);if(j>=0){left.splice(j,1);need.push(o.i)}})}
+      need.forEach(i=>{const b=document.querySelector(`#${st.dk==='pit'?'pd':'bd'} .die[data-i="${i}"]`);if(b)b.classList.add('tutdie')});
+    }
+    if(st.card){const b=document.querySelector(`[data-dp="${st.card}"],[data-pc="${st.card}"]`);if(b){b.classList.add('tutdie');need.push(1)}}
+    if(st.lu&&S.lu&&S.lu[0][0]!=='machine'){const i=S.lu[0].indexOf('machine');const b=document.querySelector(`[data-lu="0,${i},-1"]`);if(b){b.classList.add('tutglow');need.push(1)}}
+    if(st.ready){const b=document.querySelector('[data-ready="-1"]');if(b){b.classList.add('tutglow');need.push(1)}}
+    if(!need.length){
+      const want=['pitch','bat0','submit','chal','next','def','roll','prr'].find(a=>{try{return st.ok({t:'a',k:a})}catch(e){return false}});
+      const b=want&&document.querySelector(`#acts [data-a="${want}"]`);if(b)b.classList.add('tutglow');
+    }
+  }
+}
+
 function doEvent(ev){
+  if(M.mode==='tut'){
+    const st=TL[tutI];
+    if(!st.ok||!st.ok(ev)){$('coach').classList.remove('shake');void $('coach').offsetWidth;$('coach').classList.add('shake');return}
+    if(apply(ev,null)){if(st.done&&st.done())tutNext();else render()}
+    return;
+  }
   if(M.mode==='online'&&M.on.role==='guest'){sendIntent(ev);return}
   const who=M.mode==='local'?null:myTeam();
   if(M.mode==='online'&&!M.on.peer&&ev.k!=='reset')return;
@@ -833,7 +941,8 @@ document.addEventListener('click',e=>{
   const l=e.target.closest('[data-l]');
   if(l){
     const k=l.dataset.l;M.err='';
-    if(k==='lobby'){leaveOnline();M.wait='';clearTimeout(aiTimer);aiTimer=null;aiBusy=false;M.mode=null;M.pick=null;render();return}
+    if(k==='lobby'){leaveOnline();M.wait='';TQ=[];clearTimeout(aiTimer);aiTimer=null;aiBusy=false;M.mode=null;M.pick=null;render();return}
+    if(k==='tut'){M.star?startStarTut():startTut();return}
     if(k==='local'){M.mode='local';S=fresh();render();return}
     if(k==='ai'||k==='online'){M.pick=k;renderLobby();return}
     if(/^inn[3579]$/.test(k)){M.inn=+k.slice(3);renderLobby();return}
@@ -845,6 +954,11 @@ document.addEventListener('click',e=>{
     if(k==='join'){goOnline('guest',$('code').value);return}
     return;
   }
+  const tq=e.target.closest('[data-tutquit]');
+  if(tq){if(!tq.dataset.ok){tq.dataset.ok=1;tq.textContent='정말 그만할까요?';return}TQ=[];M.mode=null;M.pick=null;render();return}
+  if(e.target.closest('[data-tutstar]')){startStarTut();return}
+  if(e.target.closest('[data-tutcont]')){M.mode='local';render();return}
+  const tb=e.target.closest('[data-tut]');if(tb){tutNext();return}
   const sx=e.target.closest('[data-dp],[data-pc],[data-lu],[data-ready],[data-adj]');
   if(sx){
     if(sx.disabled)return;
