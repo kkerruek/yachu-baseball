@@ -287,7 +287,7 @@ const CARDS={
   darkmage:{t:'b',n:'암흑술사',d:'범타 판정 때 타자 합 +2'},
   legend:{t:'p',n:'레전드',d:'보유 팀은 0.5점을 얻어요 (동점이면 승리)'},
   thief:{t:'b',n:'대도',d:'출루하면 다음 베이스가 비어 있을 때 한 베이스 더 (3루타는 홈스틸)'},
-  gambler:{t:'p',n:'승부사',d:'조기 제출 상쇄 굴림 때 주사위 3개를 모두 굴려요'},
+  gambler:{t:'p',n:'승부사',d:'조기 제출 상쇄 굴림 때 남은 주사위가 1개여도 2개를 굴려요'},
   veteran:{t:'b',n:'베테랑',d:'팀이 지고 있으면 첫 굴림의 상쇄 1개를 무시해요'},
   stone:{t:'p',n:'돌직구',d:'투수 주사위 3개가 모두 같은 눈이면 삼진 (상쇄된 주사위 포함). 마지막 이닝에만 등판'},
   slugger:{t:'b',n:'거포',d:'마지막 굴림 후 남은 주사위 합이 18 이상이면 홈런'},
@@ -435,13 +435,13 @@ const act={
   submit(){S.phase='chal';S.msg={t:'조기 제출',d:'투수가 남은 주사위를 한 번 굴려 상쇄를 시도해요.'}},
   chal(){
     const g=hasP('gambler'),st0=strikes();
-    if(g)S.P.forEach(x=>x.gone=false);
+    let rv=0;if(g)S.P.forEach(x=>{if(x.gone&&S.P.filter(y=>!y.gone).length<2){x.gone=false;rv++}});
     const ps=S.P.map((x,i)=>i).filter(i=>!S.P[i].gone);
     ps.forEach(i=>{S.P[i].v=r6();anim.add('p'+i)});
     if(stoneK())return;
     if(addBalls([],ps.map(i=>S.P[i].v))<0)return;
     let c=0;ps.forEach(i=>{const b=S.B.find(x=>!x.gone&&x.v===S.P[i].v);if(b){b.gone=true;S.P[i].gone=true;c++}});
-    if(g){let k=st0;S.P.forEach(x=>{if(k>0&&!x.gone){x.gone=true;k--}})}
+    if(rv){let k=rv;S.P.forEach(x=>{if(k>0&&!x.gone){x.gone=true;k--}})}
     if(strikes()>=3){endPA('k','삼진 (상쇄 굴림)');return}
     const cb=bestCombo();
     if(cb||!c){S.combo=cb;judge();if(S.phase==='result')S.msg.d=(c?`상쇄 ${c}개를 버텨냈어요. `:'상쇄 없음. ')+S.msg.d;return}
@@ -586,7 +586,7 @@ function aiStep(){
   if(ph==='pitch'||ph==='bat0'||ph==='chal'){act[ph]();render();return}
   if(ph==='draft'){
     // 카드별 대략적 가치 + 무작위 + 팀 구성 균형 (매번 다른 선택이 나오도록)
-    const V={legend:1,darkmage:1,clutch:1,gambler:1,submarine:1,veteran:.95,slugger:.9,machine:.9,monster:.85,thief:.8,stone:.75,leader:.7};
+    const V={legend:1,darkmage:1,clutch:1,gambler:.85,submarine:1,veteran:.95,slugger:.9,machine:.9,monster:.85,thief:.8,stone:.75,leader:.7};
     const mineP=S.draft.picks[a];const nb=mineP.filter(id=>CARDS[id].t==='b').length,np=mineP.length-nb;
     const noise=M.ai.lvl==='hard'?.6:.9;
     let best=null,bs=-1e9;
